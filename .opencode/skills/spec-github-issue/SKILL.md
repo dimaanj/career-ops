@@ -24,6 +24,10 @@ updates.
 5. Existing issue, if one exists: `gh issue view <number> --json number,title,body,labels,state`.
 6. Current spec status: `Draft`, `Planned`, `Implementing`, `Review`, `PR open`, or
    `Merged`. Do not write `done` for work that is not on the PR head or merged.
+7. Optional visual report data under `docs/evidence/<spec-id>/`: `report.json`,
+   `report.md`, `report.html`, and screenshots. Use `.opencode/skills/spec-visualization/SKILL.md`.
+   In GitHub, use only GitHub-safe Markdown, Mermaid, tables, `<details>`, alerts, and
+   links. Never paste custom HTML, CSS, or Chart.js into the issue.
 
 If a fact is not in the repository or GitHub, write `TBD` with the owner or ask the user.
 Do not invent a target behavior, a diagram edge, or a status.
@@ -50,7 +54,20 @@ other specs or user actions.
 Use 3 to 5 bullets. Each bullet states what becomes true for the user or operator after
 the spec is complete.
 
-### 3. Before → After
+### 3. Key numbers
+
+Use a compact 3 to 5 row table from the spec, plan, and current data:
+
+```markdown
+| Metric | Value | Base | Status |
+|---|---|---|---|
+| Functional requirements | 14 | FR-401..FR-414 | Planned |
+```
+
+Use the status words `Done`, `In progress`, `Planned`, `Blocked`, and `Failed`. Do not
+invent a metric. If the spec has no useful metric, leave this section out.
+
+### 4. Before → After
 
 Use a Markdown table with the real gap. Include the proof column with FR/SC IDs, test
 names, or commands.
@@ -68,10 +85,12 @@ Rules:
 - Keep one row for one change. Split mixed rows.
 - Do not write "improved" or "better" without a measurable difference.
 
-### 4. Architecture
+### 5. Architecture, waves, and timeline
 
 Add one Mermaid diagram of the target architecture after this spec. Show only components
-named in the spec and plan.
+named in the spec and plan. When the spec runs in waves or has several ordered phases, add
+one short Mermaid `flowchart LR` for the wave order or state timeline. Do not use `gantt`
+without real dates.
 
 - Use `flowchart LR` or `flowchart TD` for components and data flow.
 - Use `sequenceDiagram` for one key acceptance scenario when the order matters.
@@ -90,12 +109,12 @@ flowchart LR
   UI -->|"SSE or polling"| API["FastAPI API"]
 ```
 
-### 5. Scope
+### 6. Scope
 
 Use two short lists: `In scope` and `Out of scope`. Put the main artifacts, files, or
 areas in the scope list. State the user actions that remain outside the agent's work.
 
-### 6. Requirements
+### 7. Requirements
 
 Use a compact table that groups FR IDs by theme. Do not paste every FR sentence from
 `spec.md`. Keep the exact FR IDs and one-line outcomes.
@@ -116,7 +135,19 @@ Then list the success criteria as checkboxes:
 Mark a box only when the check is true on the current implementation or merged code.
 Record the evidence next to it or in the Delivery section.
 
-### 7. Verification
+When the spec is in progress or merged, add a compact `Achieved and gaps` table:
+
+```markdown
+| Item | Status | Evidence |
+|---|---|---|
+| Strict E2E 200/401/403 | In progress | SC-401 |
+```
+
+For a long requirement or task list, put the full table under
+`<details><summary>...</summary>`. GitHub alert callouts such as `> [!WARNING]` fit a
+blocker or user action. Do not use custom CSS, HTML cards, emoji, or JavaScript.
+
+### 8. Verification
 
 List the exact commands that prove the spec, for example:
 
@@ -130,7 +161,7 @@ git diff --check
 Add command-specific checks for the spec when needed, such as shard runs or parser tests.
 Do not add a command that the repository does not support.
 
-### 8. Visual evidence
+### 9. Visual evidence
 
 For a spec with a user-visible flow, show the key flow screenshots here or link the PR
 section that contains them.
@@ -144,6 +175,10 @@ section that contains them.
   `initData`.
 - Pin raw URLs to the PR head SHA or the merge commit SHA.
 - If the spec changes no user-visible UI, write `Visual evidence: none — <reason>.`
+- For a large spec or multi-wave status, link the generated `report.md` content and the
+  optional `report.json` and `report.html` from `docs/evidence/<spec-id>/`. Pin raw URLs
+  to the PR head SHA or merge commit SHA. The issue must still contain the key numbers
+  and tables. Do not require the reader to open HTML for the main facts.
 
 ```markdown
 | Flow | Viewport | Evidence | Proves |
@@ -151,7 +186,7 @@ section that contains them.
 | `<flow>` | `mobile 390×844` | [<file>.png](https://raw.githubusercontent.com/<owner>/<repo>/<sha>/docs/evidence/<spec-id>/<file>.png) | `<FR/SC or behavior>` |
 ```
 
-### 9. Delivery
+### 10. Delivery
 
 Use a table with the live delivery state:
 
@@ -168,22 +203,25 @@ Use a table with the live delivery state:
 Update this table at plan approval, branch creation, PR creation, and merge. Do not write a
 PR number before the PR exists.
 
-### 10. Dependencies and user actions
+### 11. Dependencies and user actions
 
 List dependent specs, shared hotspots, and user actions. Link the files under
 `ongoing/user-actions/` when they exist. State what each action unblocks.
 
-### 11. Links
+### 12. Links
 
 List the spec, plan, tasks, grill, contracts, ADRs, and status board with repository paths.
 
 ## Update rules
 
 - Update the issue after a spec change, plan approval, branch or PR creation, and PR merge.
-- Refresh the before/after table, the diagram, and the visual evidence from the current
-  repository state. A merged spec must not show a planned component as missing.
+- Refresh the key numbers, before/after table, diagrams, timeline, achieved/gaps table,
+  and visual evidence from the current repository state. A merged spec must not show a
+  planned component as missing.
 - Add or update key-flow screenshots at PR creation and after UI changes. Check that the
   images match the current head and contain no personal data.
+- If `report.json` changes, rebuild `report.md` and the HTML report with
+  `scripts/build_spec_report.py` and shared visual rules before you update the issue.
 - Use the current issue number. Preserve labels and comments.
 - After merge, close the issue if `Closes #<number>` did not close it. Add the merged PR
   link and merged date in the Delivery table.

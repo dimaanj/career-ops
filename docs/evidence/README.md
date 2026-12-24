@@ -54,6 +54,45 @@ await page.screenshot({
 Do not add screenshot-only tests to CI. Keep screenshot capture in a local evidence run
 or in the handoff task that owns the E2E change.
 
+## Optional visual report
+
+For a large spec or multi-wave delivery, keep one JSON source and generated views in the
+same spec folder. A status snapshot that needs more than a few screenshots also fits here:
+
+```text
+docs/evidence/<spec-id>/
+├── report.json
+├── report.md
+├── report.src.html
+├── report.html
+└── <flow>-<viewport>.png
+```
+
+Copy `orchestration/REPORT_TEMPLATE.json`, edit the facts, then run:
+
+```bash
+python3 scripts/build_spec_report.py docs/evidence/<spec-id>/report.json
+```
+
+The script writes `report.md` and `report.src.html` beside the JSON. The Markdown file is
+a GitHub-safe `Visual summary` block with a KPI table, Before → After, Mermaid waves and
+timeline, an achieved/gaps table, a `<details>` table, and links. Paste it into an issue,
+spec, or PR body where it helps. Follow `.opencode/skills/spec-visualization/SKILL.md`.
+
+For a self-contained HTML page, build `report.src.html` with the global
+`codemie-html-report` skill's `scripts/build.mjs`:
+
+```bash
+node <codemie-html-report-skill>/scripts/build.mjs \
+  docs/evidence/<spec-id>/report.src.html \
+  --out docs/evidence/<spec-id>/report.html
+```
+
+The HTML must open offline, make no network requests, and embed its fonts and styles.
+Do not paste HTML, CSS, or Chart.js into a GitHub issue or PR. Link the built file with a
+raw URL pinned to the commit SHA. Do not publish `report.src.html` before the build
+replaces `/* __CODEMIE_CSS__ */`.
+
 ## How to embed in GitHub
 
 Use a raw URL pinned to the commit SHA, not a moving branch name:

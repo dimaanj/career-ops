@@ -8,6 +8,20 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+## Visual Summary *(optional)*
+
+<!--
+  Optional for multi-step or multi-wave specs. Follow .opencode/skills/spec-visualization/SKILL.md.
+  Use GitHub-safe Markdown only: tables, Mermaid, <details>, alerts, and links.
+  Do not paste custom HTML, CSS, or Chart.js into the spec.
+  Add 3–5 key numbers, Before → After, a Mermaid wave or phase map when it helps, and links to
+  docs/evidence/<spec-id>/report.md or report.html. Omit this section for a small spec.
+-->
+
+| Metric | Value | Base | Status |
+|---|---|---|---|
+| `[metric]` | `[value]` | `[FR/SC or source]` | `[Done / In progress / Planned / Blocked / Failed]` |
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--

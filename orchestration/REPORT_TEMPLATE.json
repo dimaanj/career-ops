@@ -1,0 +1,86 @@
+{
+  "spec_id": "P0-004-telegram-real-auth-tunnel",
+  "title": "P0-004: strict Telegram auth and HTTPS tunnel",
+  "subtitle": "Spec P0-004 · issue #3 · generated 2026-12-24",
+  "alert": {
+    "level": "warning",
+    "text": "Live Telegram smoke on iOS, Android, and Desktop remains a user action."
+  },
+  "metrics": [
+    {
+      "label": "Functional requirements",
+      "value": "14",
+      "note": "FR-401..FR-414",
+      "status": "planned"
+    },
+    {
+      "label": "Success criteria",
+      "value": "4",
+      "note": "SC-401..SC-404",
+      "status": "planned"
+    },
+    {
+      "label": "User actions",
+      "value": "1",
+      "note": "Bot token, APP_BASE_URL, allowlist",
+      "status": "blocked"
+    }
+  ],
+  "before_after": [
+    {
+      "area": "Strict auth",
+      "before": "Local runs use DEV_MODE and synthetic initData.",
+      "after": "DEV_MODE=false checks HMAC, TTL, allowlist, and future date.",
+      "proof": "FR-401..FR-403, FR-411"
+    }
+  ],
+  "waves": [
+    {
+      "name": "Wave A",
+      "items": ["P0-003"],
+      "status": "done"
+    },
+    {
+      "name": "Wave B",
+      "items": ["P0-004"],
+      "status": "in-progress"
+    }
+  ],
+  "timeline": [
+    {
+      "phase": "INTAKE",
+      "status": "done",
+      "detail": "Spec and user actions reviewed"
+    },
+    {
+      "phase": "IMPLEMENT",
+      "status": "pending",
+      "detail": "Strict auth, bot, tunnel, E2E"
+    }
+  ],
+  "achieved": [
+    {
+      "item": "Strict E2E 200/401/403",
+      "status": "pending",
+      "evidence": "SC-401"
+    }
+  ],
+  "details": {
+    "title": "Requirement map",
+    "columns": ["ID", "Requirement", "Status"],
+    "rows": [
+      ["FR-401", "Start with DEV_MODE=false", "Planned"],
+      ["FR-411", "Strict E2E auth paths", "Planned"]
+    ]
+  },
+  "links": [
+    {
+      "label": "Spec",
+      "url": "ongoing/P0-004-telegram-real-auth-tunnel/spec.md"
+    },
+    {
+      "label": "Issue",
+      "url": "https://github.com/dimaanj/career-ops/issues/3"
+    }
+  ]
+}

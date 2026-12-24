@@ -12,13 +12,15 @@
 | `ongoing/user-actions/` | Действия, которые делаете вы (P0/P1/P2) |
 | `TODO.md` | Краткая сводка приоритетов |
 | `.opencode/agents/jobsearch-*.md` | Роли: orchestrator, implementer, reviewer, test-writer, Playwright E2E |
-| `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `spec-github-issue`, `pr-description`, `asd-ste100`, `orchestration` |
+| `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `spec-github-issue`, `pr-description`, `spec-visualization`, `asd-ste100`, `orchestration` |
 | `.opencode/commands/speckit.*.md` | Команды Spec Kit |
 | `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера (ветка/worktree, TDD, skills, docs, ADR, evidence) |
 | `orchestration/PARALLEL_SPECS.md` | Правила параллельных спек: worktree, пересечения файлов, merge queue |
 | `orchestration/PR_TEMPLATE.md` | Шаблон тела PR для доставки спеки (`Closes #<issue>`, before/after, Mermaid) |
 | `orchestration/ISSUE_TEMPLATE.md` | Шаблон GitHub issue спеки (before/after, Mermaid-архитектура, acceptance) |
-| `docs/evidence/README.md` | Правила скриншотов ключевых флоу для PR и issue |
+| `docs/evidence/README.md` | Правила скриншотов и опционального визуального отчёта для PR и issue |
+| `orchestration/REPORT_TEMPLATE.json` | JSON-шаблон визуальной сводки для issue/spec/PR |
+| `scripts/build_spec_report.py` | Сборка GitHub-safe `report.md` и `report.src.html` из JSON |
 | `orchestration/STATUS.md` | Живая доска статусов спек, этапов и воркеров |
 | `scripts/orchestrator-status.sh` | Печать статуса + активных Orca-воркеров + git status |
 | `opencode.json` | Проектный MCP Context7 для актуальной документации библиотек |
@@ -191,7 +193,7 @@ Grilling нужен, когда идея или решение ещё размы
 | SIMPLIFY | Рефакторинг по `code-simplifier` после зелёных тестов | «Покажи, что упрощено, тесты остались зелёными» |
 | ADR | Проверяет ADR-заметки и ссылки `ADR:` в коде | «Покажи ADR и ссылки» |
 | DIFF_REVIEW | Финальный read-only `git diff` по `pr-diff-reviewer` | «Покажи отчёт по diff и scope» |
-| VERIFY | `./scripts/check.sh`, проверка скриншотов ключевых флоу в `docs/evidence/<spec-id>/` | «Покажи итог проверок, diff и скриншоты» |
+| VERIFY | `./scripts/check.sh`, проверка скриншотов и visual summary/отчёта в `docs/evidence/<spec-id>/` | «Покажи итог проверок, diff, скриншоты и visual summary» |
 | DONE | Отчёт | «Закоммить с сообщением ...» (только после вашего «да») |
 | PR | Коммит, push ветки, PR через `pr-description` с `Closes #<issue>`, before → after и Mermaid; обновление issue; merge queue; merge после зелёного гейта | «Открой PR» (merge — автоматически после зелёного merge gate) |
 

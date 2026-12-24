@@ -21,11 +21,12 @@ through mergeable PRs.
   files, contracts, verification evidence, ADR table, and risks.
 - Status: `orchestration/STATUS.md` is the single human-readable status board; the
   orchestrator updates it after every state marker.
-- Evidence: each spec owns `docs/evidence/<spec-id>/` for key-flow screenshots. Follow
-  `docs/evidence/README.md`. A spec with a user-visible flow embeds 2 to 5 current
-  screenshots in its PR and issue. A spec with no UI change writes
-  `Visual evidence: none — <reason>`. Parallel specs write only to their own evidence
-  folder.
+- Evidence: each spec owns `docs/evidence/<spec-id>/` for key-flow screenshots and optional
+  report files (`report.json`, `report.md`, `report.src.html`, `report.html`). Follow
+  `docs/evidence/README.md` and `.opencode/skills/spec-visualization/SKILL.md`. A spec with
+  a user-visible flow embeds 2 to 5 current screenshots in its PR and issue. A spec with no
+  UI change writes `Visual evidence: none — <reason>`. Parallel specs write only to their
+  own evidence folder.
 - No two code workers run on the same spec/files or in the same worktree.
 
 ## Parallelism check (before starting workers)

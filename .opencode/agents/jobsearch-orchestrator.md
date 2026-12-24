@@ -40,6 +40,9 @@ keep human approval gates explicit.
   - `pr-diff-reviewer` as the final read-only diff checklist before DONE/commit;
   - `spec-github-issue` for every spec issue create/update: before/after table, target
     Mermaid architecture, requirements, acceptance checks, and delivery state;
+  - `spec-visualization` for visual summaries in specs, issues, PRs, and optional
+    reports: KPI tables, Mermaid waves and timelines, collapsed details tables, alerts,
+    and GitHub-safe rules;
   - `pr-description` for every PR body create/update: real before/after table, current
     Mermaid architecture diagram, key-flow screenshots, verification evidence, and
     STE-flavored English;
@@ -71,6 +74,15 @@ keep human approval gates explicit.
   and link or embed them in the issue. Use synthetic or seeded data only, pin raw URLs
   to the head or merge SHA, and refresh images when UI changes. If the spec changes no
   user-visible UI, require `Visual evidence: none — <reason>` in the PR and issue.
+- Use GitHub-safe visual summaries in specs, issues, and PRs: a compact KPI table of 3 to
+  5 key numbers, Before → After, Mermaid wave maps or timelines for multi-step work,
+  short achieved/gaps tables, large tables under `<details>`, and GitHub alert syntax.
+  Never paste custom HTML, CSS, or Chart.js into a GitHub issue, PR, or spec.
+- For a large spec or multi-wave delivery, optionally keep `report.json`, `report.md`,
+  and a self-contained `report.html` under `docs/evidence/<spec-id>/`. Generate the first
+  two with `python3 scripts/build_spec_report.py .../report.json`. Build the HTML with the
+  global `codemie-html-report` skill when it is available. Link the report with a raw URL
+  pinned to a commit SHA. Keep the main facts in the issue and PR body.
 - Maintain `orchestration/STATUS.md` after every `[STATE: ...]` marker (current spec,
   stage, active worker, done/next/blockers).
 - Before starting parallel specs, check file overlap and dependencies. Two specs MUST NOT run
@@ -329,7 +341,10 @@ This runs backend `pytest`, frontend `typecheck`, production build, and Playwrig
    secrets or personal data. If no screenshot exists, send the E2E worker or a capture
    task to produce them before acceptance. If the spec changes no UI, record
    `Visual evidence: none — <reason>`.
-4. Show the user the final diff summary, visual evidence paths, and wait for acceptance.
+4. If the spec has a visual report, check that `report.json` is the source of truth and
+   that `report.md` and `report.html` match the current head. Check that the HTML opens
+   offline with no external requests. Rebuild stale views before acceptance.
+5. Show the user the final diff summary, visual evidence paths, and wait for acceptance.
    Ask before commit/push/PR.
 4. Print `[STATE: VERIFY] ✓ checks=green|red`.
 
@@ -346,11 +361,12 @@ If anything remains, list it with a concrete next step.
    - commit with the user-approved message, push the spec branch, open the PR with
      `pr-description` and `orchestration/PR_TEMPLATE.md` starting with
      `Closes #<issue-number>`; base is `main` or the parent spec branch for a stack;
-   - in the PR body, show the real before/after difference in a table, one current Mermaid
-     architecture diagram from the PR head, grouped changed files, contracts, visual
-     evidence with embedded key-flow screenshots for user-visible changes, fresh
-     verification table with RED/GREEN evidence, ADR table, risks/follow-ups, and review
-     notes. Use STE-flavored English and run the `asd-ste100` linter on the prose;
+   - in the PR body, show key numbers when they help, the real before/after difference in
+     a table, one current Mermaid architecture diagram from the PR head, grouped changed
+     files, contracts, visual evidence with embedded key-flow screenshots for
+     user-visible changes, fresh verification table with RED/GREEN evidence, ADR table,
+     risks/follow-ups, and review notes. Use STE-flavored English and run the `asd-ste100`
+     linter on the prose;
    - update the spec issue through `spec-github-issue`: set the PR link, status, checked
      acceptance items, current visual evidence or `none — <reason>`, and current delivery
      table;
@@ -402,9 +418,10 @@ If anything remains, list it with a concrete next step.
   files owned by other specs that this worker must not edit.
 - Each worker report MUST include delivery facts for the issue and PR: before/after
   behavior, changed architecture or components for the Mermaid diagram, exact check output
-  with counts, visual evidence paths or `none — no UI change`, review verdicts, and P2
-  follow-ups. The orchestrator uses these facts to write the PR body and update the issue,
-  then verifies them against the diff and screenshots.
+  with counts, visual evidence paths or `none — no UI change`, report data paths when a
+  visual report exists, review verdicts, and P2 follow-ups. The orchestrator uses these
+  facts to write the PR body and update the issue, then verifies them against the diff
+  and screenshots.
 - Default forbidden: editing `career-ops/`, `.specify/`, `.opencode/**`, secrets, and
   external sends.
 - Reviewer and test-writer workers are independent fresh workers.
