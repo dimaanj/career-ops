@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import urlparse
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -51,6 +52,13 @@ class Settings(BaseSettings):
     admin_chat_id: str = ""
     alert_webhook_url: str = ""
 
+    # Public HTTPS Mini App URL and bot process settings
+    # ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
+    # ADR: docs/adr/0016-004-telegram-bot-process-port.md
+    app_base_url: str = ""
+    bot_polling_timeout_seconds: int = 25
+    telegram_notify_approvals: bool = False
+
     @property
     def allowed_ids(self) -> list[int]:
         result: list[int] = []
@@ -67,6 +75,44 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+# ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
+def validate_runtime_settings(settings: Settings) -> None:
+    """Fail fast on unsafe or unknown runtime environments."""
+
+    if settings.app_env not in {"development", "staging", "production"}:
+        raise RuntimeError("APP_ENV must be one of development, staging, production")
+    if settings.app_env == "production" and settings.dev_mode:
+        raise RuntimeError("DEV_MODE must be false when APP_ENV=production")
+
+
+# ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
+# ADR: docs/adr/0016-004-telegram-bot-process-port.md
+def validate_bot_config(settings: Settings) -> None:
+    """Fail fast when the enabled bot process has incomplete or unsafe config."""
+
+    if not settings.telegram_bot_enabled:
+        return
+    if not settings.bot_token.strip():
+        raise RuntimeError("BOT_TOKEN is required when TELEGRAM_BOT_ENABLED=true")
+    if not settings.allowed_ids:
+        raise RuntimeError(
+            "ALLOWED_TELEGRAM_IDS must contain at least one id when TELEGRAM_BOT_ENABLED=true"
+        )
+    base_url = settings.app_base_url.strip()
+    if not base_url.startswith("https://") or not urlparse(base_url).hostname:
+        raise RuntimeError(
+            "APP_BASE_URL must be an https URL with a host when TELEGRAM_BOT_ENABLED=true"
+        )
+    if not 1 <= settings.bot_polling_timeout_seconds <= 60:
+        raise RuntimeError(
+            "BOT_POLLING_TIMEOUT_SECONDS must be between 1 and 60 when TELEGRAM_BOT_ENABLED=true"
+        )
+    if settings.telegram_notify_approvals and not settings.admin_chat_id.strip():
+        raise RuntimeError(
+            "ADMIN_CHAT_ID is required when TELEGRAM_NOTIFY_APPROVALS=true"
+        )
 
 
 @lru_cache
