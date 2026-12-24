@@ -1,6 +1,6 @@
-# Implementation Plan: 002 — Интеграции
+# Implementation Plan: 005 — Интеграции
 
-**Branch**: `002-integrations-outreach` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `005-integrations-outreach` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 **Grill**: [grill.md](./grill.md)
 
 ## Summary
@@ -13,7 +13,7 @@
 
 - **Language**: Python 3.12, Node.js 24 (Playwright для форм)
 - **Dependencies**: `httpx`, `respx` (dev), `google-api-python-client` + `google-auth-oauthlib`, `telethon`, `playwright`
-- **Storage**: SQLite + Alembic (см. 004); локальные артефакты в `backend/data/artifacts/`
+- **Storage**: SQLite + Alembic (см. 002); локальные артефакты в `backend/data/artifacts/`
 - **Config**: env + `.env.example`; live-флаги по каналам
 - **Workers**: отдельный процесс `python -m app.worker` (или отдельные runner-функции в MVP)
 
@@ -85,7 +85,7 @@ FORMS_SUBMIT_MODE=manual
 
 ## Data changes
 
-Добавить таблицы из `data-model.md` фичи 002; миграции ведутся через Alembic (004), поэтому
+Добавить таблицы из `data-model.md` фичи 005; миграции ведутся через Alembic (002), поэтому
 в `models.py` изменения идут вместе с ревизией. Расширить `actions`: `provider`,
 `provider_message_id`, `attempts`, `next_retry_at`, `error_code`.
 

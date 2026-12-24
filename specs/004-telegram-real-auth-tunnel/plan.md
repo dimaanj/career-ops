@@ -1,6 +1,6 @@
-# Implementation Plan: 003 — Telegram-бот, HTTPS-туннель, auth
+# Implementation Plan: 004 — Telegram-бот, HTTPS-туннель, auth
 
-**Branch**: `003-telegram-real-auth-tunnel` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `004-telegram-real-auth-tunnel` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 **Grill**: [grill.md](./grill.md)
 
 ## Summary

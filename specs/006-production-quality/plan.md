@@ -1,6 +1,6 @@
-# Implementation Plan: 005 — Production, бэкапы, lint/coverage
+# Implementation Plan: 006 — Production, бэкапы, lint/coverage
 
-**Branch**: `005-production-quality` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `006-production-quality` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 **Grill**: [grill.md](./grill.md)
 
 ## Summary

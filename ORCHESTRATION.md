@@ -175,14 +175,16 @@ Playwright уже добавлен:
 
 ## 9.1. Спеки по пробелам (002–007)
 
-| Пробел | Спека | Grill / решения |
-|---|---|---|
-| Интеграции hh.kz, Telethon, Hunter.io, Gmail, формы | `specs/002-integrations-outreach/` | `grill.md`: режимы simulated/dry_run/live, апрув, лимиты, ошибки |
-| Реальный Telegram-бот, HTTPS-туннель, строгий auth | `specs/003-telegram-real-auth-tunnel/` | `grill.md`: strict E2E, security headers, cloudflared, DEV_MODE |
-| Alembic, rate limiting, логи, алерты | `specs/004-db-observability/` | `grill.md`: миграции, in-memory лимиты, JSON-логи, dedupe алертов |
-| Production-деплой, бэкапы, ruff/mypy/ESLint/coverage | `specs/005-production-quality/` | `grill.md`: VPS + Docker + Caddy, backup/restore, 80% coverage |
-| SSE-тесты и изоляция E2E | `specs/006-sse-e2e-isolation/` | `grill.md`: Last-Event-ID, test reset endpoint, CI shards |
-| career-ops профиль и KZ-адаптеры | `specs/007-career-ops-profile-kz/` | `grill.md`: шаблоны cv/profile/portals, local parsers KZ |
+Порядок реализации: **002 → 003 → 004 → 005 → 006 → 007**.
+
+| № | Пробел | Спека | Grill / решения |
+|---|---|---|---|
+| 002 | Alembic, rate limiting, логи, алерты | `specs/002-db-observability/` | `grill.md`: миграции, in-memory лимиты, JSON-логи, dedupe алертов |
+| 003 | SSE-тесты и изоляция E2E | `specs/003-sse-e2e-isolation/` | `grill.md`: Last-Event-ID, test reset endpoint, CI shards |
+| 004 | Реальный Telegram-бот, HTTPS-туннель, строгий auth | `specs/004-telegram-real-auth-tunnel/` | `grill.md`: strict E2E, security headers, cloudflared, DEV_MODE |
+| 005 | Интеграции hh.kz, Telethon, Hunter.io, Gmail, формы | `specs/005-integrations-outreach/` | `grill.md`: режимы simulated/dry_run/live, апрув, лимиты, ошибки |
+| 006 | Production-деплой, бэкапы, ruff/mypy/ESLint/coverage | `specs/006-production-quality/` | `grill.md`: VPS + Docker + Caddy, backup/restore, 80% coverage |
+| 007 | career-ops профиль и KZ-адаптеры | `specs/007-career-ops-profile-kz/` | `grill.md`: шаблоны cv/profile/portals, local parsers KZ |
 
 ## 10. Что упускается сейчас
 
@@ -192,7 +194,7 @@ Playwright уже добавлен:
    стратегию веток/PR и подключить ветки к Orca worktree `new-child`.
 2. **GitHub Actions добавлен** (`.github/workflows/ci.yml`): backend pytest, frontend
    typecheck/build/Playwright, артефакты падений. Остаётся push в GitHub и расширение
-   гейтов из `specs/005-production-quality/` (ruff/mypy/coverage/ESLint/audit).
+   гейтов из `specs/006-production-quality/` (ruff/mypy/coverage/ESLint/audit).
 3. **Реальные интеграции не подключены.** `EXECUTION_MODE=simulated`: нет Gmail/SMTP,
    Telegram Telethon, форм, Hunter.io, hh.kz API, Astana Hub, парсинга вакансий. Email
    и сообщения реально не отправляются.

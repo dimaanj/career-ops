@@ -1,6 +1,6 @@
-# Feature Specification: 005 — Production-деплой, бэкапы, lint/coverage-гейты
+# Feature Specification: 006 — Production-деплой, бэкапы, lint/coverage-гейты
 
-**Feature Branch**: `005-production-quality`
+**Feature Branch**: `006-production-quality`
 **Created**: 2026-12-24
 **Status**: Draft
 **Input**: "Добавить production-деплой, бэкапы, lint/coverage-гейты (ruff, mypy, ESLint)."
@@ -85,21 +85,21 @@ ESLint, typecheck, падении тестов или покрытии ниже 
 
 ### Functional Requirements
 
-- **FR-501**: System MUST иметь multi-stage Dockerfile: сборка frontend + runtime backend, non-root пользователь.
-- **FR-502**: System MUST иметь `docker-compose.prod.yml` с сервисами `api` и `caddy` (HTTPS) и volume для данных/бэкапов.
-- **FR-503**: System MUST запрещать production-старт при `DEV_MODE=true`, `SEED_DEMO=true` или пустом `BOT_TOKEN`.
-- **FR-504**: System MUST применять миграции Alembic в entrypoint/скрипте деплоя до старта API.
-- **FR-505**: System MUST иметь `scripts/backup.sh`: online backup SQLite, `integrity_check`, gzip, ротация 7 daily + 4 weekly, ненулевой код при ошибке.
-- **FR-506**: System MUST иметь `scripts/restore.sh` с подтверждением и проверкой восстановленной БД.
-- **FR-507**: System MUST создавать pre-migration бэкап в deploy-скрипте.
-- **FR-508**: System MUST иметь `docs/DEPLOYMENT.md` и `docs/RUNBOOK.md` (деплой, откат, восстановление, smoke).
-- **FR-509**: Backend MUST проходить `ruff check`, `ruff format --check`, `mypy app`.
-- **FR-510**: Backend tests MUST запускаться с `pytest --cov=app` и порогом покрытия 80% строк.
-- **FR-511**: Frontend MUST проходить `eslint .`, `tsc --noEmit`, `vite build`, Playwright E2E.
-- **FR-512**: `scripts/check.sh` и GitHub Actions MUST запускать все гейты; падение любого гейта блокирует merge.
-- **FR-513**: CI MUST собирать Docker-образ (или проверять сборку) и запускать smoke `/healthz`/`/readyz`.
-- **FR-514**: System MUST логировать контейнеры с ротацией и иметь healthcheck для `api`.
-- **FR-515**: System MUST иметь проверку уязвимостей зависимостей (`pip-audit`, `npm audit`) и secret-scan (gitleaks или аналог) в CI.
+- **FR-601**: System MUST иметь multi-stage Dockerfile: сборка frontend + runtime backend, non-root пользователь.
+- **FR-602**: System MUST иметь `docker-compose.prod.yml` с сервисами `api` и `caddy` (HTTPS) и volume для данных/бэкапов.
+- **FR-603**: System MUST запрещать production-старт при `DEV_MODE=true`, `SEED_DEMO=true` или пустом `BOT_TOKEN`.
+- **FR-604**: System MUST применять миграции Alembic в entrypoint/скрипте деплоя до старта API.
+- **FR-605**: System MUST иметь `scripts/backup.sh`: online backup SQLite, `integrity_check`, gzip, ротация 7 daily + 4 weekly, ненулевой код при ошибке.
+- **FR-606**: System MUST иметь `scripts/restore.sh` с подтверждением и проверкой восстановленной БД.
+- **FR-607**: System MUST создавать pre-migration бэкап в deploy-скрипте.
+- **FR-608**: System MUST иметь `docs/DEPLOYMENT.md` и `docs/RUNBOOK.md` (деплой, откат, восстановление, smoke).
+- **FR-609**: Backend MUST проходить `ruff check`, `ruff format --check`, `mypy app`.
+- **FR-610**: Backend tests MUST запускаться с `pytest --cov=app` и порогом покрытия 80% строк.
+- **FR-611**: Frontend MUST проходить `eslint .`, `tsc --noEmit`, `vite build`, Playwright E2E.
+- **FR-612**: `scripts/check.sh` и GitHub Actions MUST запускать все гейты; падение любого гейта блокирует merge.
+- **FR-613**: CI MUST собирать Docker-образ (или проверять сборку) и запускать smoke `/healthz`/`/readyz`.
+- **FR-614**: System MUST логировать контейнеры с ротацией и иметь healthcheck для `api`.
+- **FR-615**: System MUST иметь проверку уязвимостей зависимостей (`pip-audit`, `npm audit`) и secret-scan (gitleaks или аналог) в CI.
 
 ### Key Entities
 
@@ -108,11 +108,11 @@ ESLint, typecheck, падении тестов или покрытии ниже 
 
 ## Success Criteria *(mandatory)*
 
-- **SC-501**: Чистый деплой по `docs/DEPLOYMENT.md` занимает не более 15 минут и заканчивается зелёными `/healthz` и `/readyz`.
-- **SC-502**: Бэкап и восстановление проверены автоматическим тестом; restore возвращает то же число строк.
-- **SC-503**: Все lint/type/test/coverage/E2E гейты выполняются одной командой и в CI.
-- **SC-504**: В образе и git нет секретов и `.env`.
-- **SC-505**: Откат релиза описан и проверен на тестовом стенде.
+- **SC-601**: Чистый деплой по `docs/DEPLOYMENT.md` занимает не более 15 минут и заканчивается зелёными `/healthz` и `/readyz`.
+- **SC-602**: Бэкап и восстановление проверены автоматическим тестом; restore возвращает то же число строк.
+- **SC-603**: Все lint/type/test/coverage/E2E гейты выполняются одной командой и в CI.
+- **SC-604**: В образе и git нет секретов и `.env`.
+- **SC-605**: Откат релиза описан и проверен на тестовом стенде.
 
 ## Assumptions
 

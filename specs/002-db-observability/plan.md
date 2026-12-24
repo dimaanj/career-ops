@@ -1,6 +1,6 @@
-# Implementation Plan: 004 — Alembic, rate limiting, логи, алерты
+# Implementation Plan: 002 — Alembic, rate limiting, логи, алерты
 
-**Branch**: `004-db-observability` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `002-db-observability` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 **Grill**: [grill.md](./grill.md)
 
 ## Summary

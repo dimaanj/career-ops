@@ -1,6 +1,6 @@
-# Implementation Plan: 006 — SSE-тесты и изоляция E2E
+# Implementation Plan: 003 — SSE-тесты и изоляция E2E
 
-**Branch**: `006-sse-e2e-isolation` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
+**Branch**: `003-sse-e2e-isolation` | **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 **Grill**: [grill.md](./grill.md)
 
 ## Summary

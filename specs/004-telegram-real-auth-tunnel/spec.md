@@ -1,6 +1,6 @@
-# Feature Specification: 003 — Настоящий Telegram-бот, HTTPS-туннель и auth-тесты
+# Feature Specification: 004 — Настоящий Telegram-бот, HTTPS-туннель и auth-тесты
 
-**Feature Branch**: `003-telegram-real-auth-tunnel`
+**Feature Branch**: `004-telegram-real-auth-tunnel`
 **Created**: 2026-12-24
 **Status**: Draft
 **Input**: "Подключить реального Telegram-бота и HTTPS-туннель; сохранить DEV_MODE и синтетические initData в тестах, добавить строгие проверки."
@@ -74,20 +74,20 @@ HTTPS URL для настройки кнопки в `@BotFather`.
 
 ### Functional Requirements
 
-- **FR-301**: System MUST запускаться в строгом режиме `DEV_MODE=false` без dev-заглушки.
-- **FR-302**: System MUST проверять `initData` HMAC-SHA256, `auth_date`, `user.id` и allowlist на каждом `/api/v1` запросе.
-- **FR-303**: System MUST отклонять `initData` старше TTL и из будущего более чем на 60 секунд.
-- **FR-304**: System MUST добавлять security headers (CSP, X-Content-Type-Options, Referrer-Policy, HSTS за HTTPS-прокси).
-- **FR-305**: System MUST отказывать в старте при `APP_ENV=production` и `DEV_MODE=true`.
-- **FR-306**: System MUST предоставлять бота с `/start` и `/app`, отправляющими кнопку `web_app` на `APP_BASE_URL`.
-- **FR-307**: Bot MUST обрабатывать только ID из allowlist; `/status` возвращает краткую сводку без ПДн.
-- **FR-308**: Bot MUST быть отдельным процессом и отключаться флагом `TELEGRAM_BOT_ENABLED=false`.
-- **FR-309**: System MUST поддерживать запуск локального HTTPS-туннеля скриптом `scripts/dev-tunnel.sh`.
-- **FR-310**: System MUST иметь документацию `docs/TELEGRAM_SETUP.md` с шагами BotFather, меню, туннеля и проверки на устройствах.
-- **FR-311**: E2E MUST проверять строгий режим: валидный подписанный `initData` (200), отсутствие/порча (401), чужой ID (403).
-- **FR-312**: Tests MUST NOT содержать реальные токены, сессии или персональные данные.
-- **FR-313**: Bot MAY отправлять уведомления о новых апрувах в `ADMIN_CHAT_ID` при `TELEGRAM_NOTIFY_APPROVALS=true`; по умолчанию флаг `false` до решения пользователя.
-- **FR-314**: Bot MUST NOT раскрывать в уведомлениях персональные данные контактов и тексты писем; уведомление содержит только тип события и ссылку/кнопку открытия Mini App.
+- **FR-401**: System MUST запускаться в строгом режиме `DEV_MODE=false` без dev-заглушки.
+- **FR-402**: System MUST проверять `initData` HMAC-SHA256, `auth_date`, `user.id` и allowlist на каждом `/api/v1` запросе.
+- **FR-403**: System MUST отклонять `initData` старше TTL и из будущего более чем на 60 секунд.
+- **FR-404**: System MUST добавлять security headers (CSP, X-Content-Type-Options, Referrer-Policy, HSTS за HTTPS-прокси).
+- **FR-405**: System MUST отказывать в старте при `APP_ENV=production` и `DEV_MODE=true`.
+- **FR-406**: System MUST предоставлять бота с `/start` и `/app`, отправляющими кнопку `web_app` на `APP_BASE_URL`.
+- **FR-407**: Bot MUST обрабатывать только ID из allowlist; `/status` возвращает краткую сводку без ПДн.
+- **FR-408**: Bot MUST быть отдельным процессом и отключаться флагом `TELEGRAM_BOT_ENABLED=false`.
+- **FR-409**: System MUST поддерживать запуск локального HTTPS-туннеля скриптом `scripts/dev-tunnel.sh`.
+- **FR-410**: System MUST иметь документацию `docs/TELEGRAM_SETUP.md` с шагами BotFather, меню, туннеля и проверки на устройствах.
+- **FR-411**: E2E MUST проверять строгий режим: валидный подписанный `initData` (200), отсутствие/порча (401), чужой ID (403).
+- **FR-412**: Tests MUST NOT содержать реальные токены, сессии или персональные данные.
+- **FR-413**: Bot MAY отправлять уведомления о новых апрувах в `ADMIN_CHAT_ID` при `TELEGRAM_NOTIFY_APPROVALS=true`; по умолчанию флаг `false` до решения пользователя.
+- **FR-414**: Bot MUST NOT раскрывать в уведомлениях персональные данные контактов и тексты писем; уведомление содержит только тип события и ссылку/кнопку открытия Mini App.
 
 ### Key Entities
 
@@ -96,14 +96,14 @@ HTTPS URL для настройки кнопки в `@BotFather`.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-301**: Строгий E2E проходит без `DEV_MODE` и подтверждает 200/401/403 сценарии.
-- **SC-302**: Ручной smoke на iOS, Android и Desktop фиксирует успешное открытие Mini App и апрув.
-- **SC-303**: В репозитории и CI нет реальных токенов бота и `initData`.
-- **SC-304**: Туннель поднимается одной командой; при отсутствии `cloudflared` скрипт даёт инструкцию.
+- **SC-401**: Строгий E2E проходит без `DEV_MODE` и подтверждает 200/401/403 сценарии.
+- **SC-402**: Ручной smoke на iOS, Android и Desktop фиксирует успешное открытие Mini App и апрув.
+- **SC-403**: В репозитории и CI нет реальных токенов бота и `initData`.
+- **SC-404**: Туннель поднимается одной командой; при отсутствии `cloudflared` скрипт даёт инструкцию.
 
 ## Assumptions
 
 - Пользователь создаёт бота и получает токен через `@BotFather`.
-- Для локального стенда используется Cloudflare Tunnel; production-домен настраивается в фиче 005.
+- Для локального стенда используется Cloudflare Tunnel; production-домен настраивается в фиче 006.
 - Бот на MVP только открывает Mini App и присылает сводку; внешние действия через бота не отправляются.
 - `DEV_MODE=true` остаётся допустимым только для локальной разработки и тестов.

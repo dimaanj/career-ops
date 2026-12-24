@@ -1,6 +1,6 @@
-# Feature Specification: 006 — SSE-тесты и изоляция E2E
+# Feature Specification: 003 — SSE-тесты и изоляция E2E
 
-**Feature Branch**: `006-sse-e2e-isolation`
+**Feature Branch**: `003-sse-e2e-isolation`
 **Created**: 2026-12-24
 **Status**: Draft
 **Input**: "Покрыть SSE тестами; сделать E2E-тесты изолированными и независимыми от порядка."
@@ -71,18 +71,18 @@
 
 ### Functional Requirements
 
-- **FR-601**: SSE MUST поддерживать заголовок `Last-Event-ID` и досылать пропущенные события с `id > last`.
-- **FR-602**: SSE MUST поддерживать конфигурируемые `SSE_POLL_SECONDS` и `SSE_HEARTBEAT_SECONDS`.
-- **FR-603**: SSE MUST отправлять heartbeat-комментарий при отсутствии событий.
-- **FR-604**: SSE MUST корректно завершать генератор при отключении клиента.
-- **FR-605**: SSE MUST соблюдать rate limiting/лимит соединений (из 004).
-- **FR-606**: Backend tests MUST покрывать 401, доставку события, `Last-Event-ID`, heartbeat и отключение.
-- **FR-607**: System MUST предоставлять test-only `POST /api/v1/test/reset` только при `E2E_TEST_MODE=true` и `APP_ENV != production`.
-- **FR-608**: Reset endpoint MUST требовать `X-E2E-Token`, совпадающий с `E2E_RESET_TOKEN`, и возвращать 404 при выключенном режиме.
-- **FR-609**: `frontend/playwright.config.ts` MUST читать `E2E_PORT` и `E2E_DB`; webServer MUST запускать backend с `E2E_TEST_MODE=true` и свежим токеном/БД.
-- **FR-610**: Playwright MUST иметь fixture `resetDb`, вызываемый перед каждым тестом; тесты MUST NOT зависеть от порядка.
-- **FR-611**: E2E MUST включать тест live-обновления по SSE (≤5 с) и тест polling fallback при заблокированном SSE (≤15 с).
-- **FR-612**: CI MUST поддерживать шардинг E2E (matrix shard) с изолированными портом и БД на shard.
+- **FR-301**: SSE MUST поддерживать заголовок `Last-Event-ID` и досылать пропущенные события с `id > last`.
+- **FR-302**: SSE MUST поддерживать конфигурируемые `SSE_POLL_SECONDS` и `SSE_HEARTBEAT_SECONDS`.
+- **FR-303**: SSE MUST отправлять heartbeat-комментарий при отсутствии событий.
+- **FR-304**: SSE MUST корректно завершать генератор при отключении клиента.
+- **FR-305**: SSE MUST соблюдать rate limiting/лимит соединений (из 002).
+- **FR-306**: Backend tests MUST покрывать 401, доставку события, `Last-Event-ID`, heartbeat и отключение.
+- **FR-307**: System MUST предоставлять test-only `POST /api/v1/test/reset` только при `E2E_TEST_MODE=true` и `APP_ENV != production`.
+- **FR-308**: Reset endpoint MUST требовать `X-E2E-Token`, совпадающий с `E2E_RESET_TOKEN`, и возвращать 404 при выключенном режиме.
+- **FR-309**: `frontend/playwright.config.ts` MUST читать `E2E_PORT` и `E2E_DB`; webServer MUST запускать backend с `E2E_TEST_MODE=true` и свежим токеном/БД.
+- **FR-310**: Playwright MUST иметь fixture `resetDb`, вызываемый перед каждым тестом; тесты MUST NOT зависеть от порядка.
+- **FR-311**: E2E MUST включать тест live-обновления по SSE (≤5 с) и тест polling fallback при заблокированном SSE (≤15 с).
+- **FR-312**: CI MUST поддерживать шардинг E2E (matrix shard) с изолированными портом и БД на shard.
 
 ### Key Entities
 
@@ -91,10 +91,10 @@
 
 ## Success Criteria *(mandatory)*
 
-- **SC-601**: Backend SSE-тесты проходят стабильно (без зависаний) и падают при поломке доставки/`Last-Event-ID`.
-- **SC-602**: E2E-тесты проходят в любом порядке и не делят изменяемое состояние.
-- **SC-603**: Reset endpoint недоступен в production (проверяется тестом).
-- **SC-604**: SSE-тест в браузере подтверждает обновление UI без перезагрузки; polling-тест проходит при заблокированном SSE.
+- **SC-301**: Backend SSE-тесты проходят стабильно (без зависаний) и падают при поломке доставки/`Last-Event-ID`.
+- **SC-302**: E2E-тесты проходят в любом порядке и не делят изменяемое состояние.
+- **SC-303**: Reset endpoint недоступен в production (проверяется тестом).
+- **SC-304**: SSE-тест в браузере подтверждает обновление UI без перезагрузки; polling-тест проходит при заблокированном SSE.
 
 ## Assumptions
 

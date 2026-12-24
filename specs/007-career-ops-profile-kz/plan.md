@@ -120,7 +120,7 @@ frontend, backend; secondary (отдельный фильтр/правило): j
 
 ## Parsers
 
-- `hh-kz-jobs.py`: использует `backend/app/integrations/hh.py` (фича 002) или standalone
+- `hh-kz-jobs.py`: использует `backend/app/integrations/hh.py` (фича 005) или standalone
   `httpx`-запрос с `host=hh.kz&area=40`; печатает `jobs-json-v1`; обработка капчи — ошибка.
 - `astana-hub-jobs.py`: публичная страница `astanahub.com/ru/vacancy`, ограничение
   страниц, парсинг карточек; фикстура HTML.
