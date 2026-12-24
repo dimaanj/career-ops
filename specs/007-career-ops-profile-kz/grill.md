@@ -8,20 +8,32 @@
 **Q1.1 — Откуда брать факты для `cv.md` и `config/profile.yml`?**
 ➡️ Только из реального CV и ответов пользователя. Шаблоны и инструкции кладём в
 `career-ops-kz/`, реальные файлы — в локальный `career-ops/` (он в `.gitignore`).
-**Решение:** в нашем репозитории лежат `*.example.*` и шаблоны; агент не выдумывает
-компании, даты, метрики и навыки; пустые места помечаются `TODO`.
+**Решение:** CV предоставлен:
+`/Users/Dzmitry_Tamashevich/work/smn/career-docs/2026-12-interview-prep/01-cv/cv-fullstack-2026-12-en.md`.
+В нашем репозитории лежат только шаблоны; агент не выдумывает компании, даты, метрики и
+навыки; пустые места помечаются `TODO`. Персональные контакты из CV не коммитятся.
 
 **Q1.2 — Какой профиль и таргеты?**
-➡️ Fullstack (Java/Spring Boot + React/TypeScript), Middle+/Senior; рынок Казахстан
+➡️ Fullstack (TypeScript, React, Next.js, Node.js, NestJS), Middle+/Senior; рынок Казахстан
 (Алматы/Астана, удалённо) и международный remote.
-**Решение:** `target_roles.primary`: Fullstack/Java Backend/Fullstack JS; архетипы:
-Fullstack Java/React, Backend Java/Kotlin, Platform/Integration; язык RU/EN.
+**Решение:** `target_roles.primary`: Fullstack Engineer (TypeScript/React/Node.js),
+Senior Frontend Engineer (React/Next.js), Node.js/NestJS Backend Engineer; вторичный
+стек — Java/Spring (опыт 2019–2021) как дополнительный бонус. Языки RU/EN.
 
 **Q1.3 — Что писать про гражданство и релокацию?**
 ➡️ Гражданин Беларуси (ЕАЭС), разрешение на работу в Казахстане не требуется
 (ст. 97 Договора о ЕАЭС), готов к релокации в Алматы/Астану или удалённо.
 **Решение:** добавить в `cv.md` и `config/profile.yml` блок `authorization`/строку
 готовности; в письмах использовать как преимущество, без чувствительных деталей.
+
+**Q1.4 — Какая целевая компенсация?**
+➡️ $4 000 net в месяц по трудовому договору в Казахстане.
+**Решение:** в `config/profile.yml` зафиксировать:
+- цель: `4000 USD net/month`;
+- обычная компания: просить ~`5100 USD gross/month` (~2 350 000 ₸);
+- резидент Astana Hub: просить ~`4530 USD gross/month` (~2 090 000 ₸);
+- основание: гражданство Беларуси (ЕАЭС), трудовой договор без разрешения на работу;
+  у Astana Hub льготы по налогам/взносам.
 
 **Q1.4 — Какие файлы обязательны для career-ops?**
 ➡️ `cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`.
@@ -78,8 +90,9 @@ career-ops scan читает те же источники через local parse
 
 ## Открытые вопросы
 
-1. ⚠️ Прислать реальное CV или заполнить `cv.md`/`profile.yml` самостоятельно?
-2. ⚠️ Целевая вилка: KZT/RUB/USD, ставка/месяц/год, remote/relocation?
-3. ⚠️ Какие KZ-каналы Telegram добавить первыми (кроме `@workitkz`)?
-4. ⚠️ Нужен ли Taylor.kz/Staffing.kz/Young&Junior в первой волне?
-5. ⚠️ Нужна ли двусторонняя синхронизация статусов с career-ops tracker или достаточно общего URL-дедупа?
+1. ⚠️ Какие KZ-каналы Telegram добавить первыми (кроме `@workitkz`)?
+2. ⚠️ Нужен ли Taylor.kz/Staffing.kz/Young&Junior в первой волне?
+3. ⚠️ Нужна ли двусторонняя синхронизация статусов с career-ops tracker или достаточно общего URL-дедупа?
+4. ⚠️ Нужна ли отдельная RU-версия CV (сейчас есть EN-версия; RU-блок можно собрать из того же CV).
+
+Решено: CV предоставлен (см. Q1.1), стек и вилка компенсации зафиксированы (Q1.2–Q1.4).

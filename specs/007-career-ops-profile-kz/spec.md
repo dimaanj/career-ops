@@ -21,11 +21,14 @@ missing user files; `node validate-portals.mjs` проходит; пробный
 1. **Given** шаблоны из `career-ops-kz/templates/`, **When** setup-скрипт выполнен,
    **Then** в `career-ops/` созданы `cv.md`, `config/profile.yml`, `modes/_profile.md`,
    `portals.yml`, а существующие пользовательские файлы не перезаписаны без `--force`.
-2. **Given** заполненный профиль Fullstack (Java/Spring + React), **When** запущен `doctor`,
-   **Then** все обязательные проверки зелёные (optional warnings допустимы).
+2. **Given** заполненный профиль Fullstack (TypeScript/React/Next.js/Node.js/NestJS),
+   **When** запущен `doctor`, **Then** все обязательные проверки зелёные (optional warnings допустимы).
 3. **Given** в профиле указано гражданство Беларуси и готовность к Казахстану,
    **When** генерируется CV/письмо, **Then** используется формулировка ЕАЭС без разрешения
    на работу, но без выдуманных фактов об опыте.
+4. **Given** цель $4 000 net/мес и CV из `cv-fullstack-2026-12-en.md`, **When** заполнен профиль,
+   **Then** в нём указаны gross-запросы ~$5 100 (обычная компания) и ~$4 530 (Astana Hub)
+   и факты CV без выдумок; персональные контакты не попадают в git.
 
 ### User Story 2 — KZ-источники в career-ops (Priority: P1)
 
@@ -72,7 +75,7 @@ Backend и career-ops читают одни и те же KZ-источники. 
 
 - **FR-701**: Репозиторий MUST содержать шаблоны `career-ops-kz/templates/` для `cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`.
 - **FR-702**: Setup-скрипт MUST копировать шаблоны в `career-ops/` идемпотентно и не перезаписывать пользовательские файлы без `--force`.
-- **FR-703**: Шаблон профиля MUST содержать target-роли Fullstack (Java/Spring + React/TS), архетипы, компенсацию, RU/EN сегменты и блок ЕАЭС/релокации.
+- **FR-703**: Шаблон профиля MUST содержать target-роли Fullstack (TypeScript, React, Next.js, Node.js, NestJS), вторичный Java/Spring, архетипы, компенсацию ($4 000 net; запрос ~$5 100 gross / 2,35 млн ₸ обычная компания или ~$4 530 gross / 2,09 млн ₸ Astana Hub), RU/EN сегменты и блок ЕАЭС/релокации.
 - **FR-704**: Шаблон CV MUST запрещать выдуманные компании, даты, метрики и навыки; неизвестные данные помечаются `TODO`.
 - **FR-705**: `portals.yml` MUST содержать local parser записи KZ-источников с `format: jobs-json-v1`.
 - **FR-706**: Парсеры MUST поддерживать hh.kz, Astana Hub, Workbench, Telegram-фид; опционально Taylor.kz.
@@ -99,6 +102,7 @@ Backend и career-ops читают одни и те же KZ-источники. 
 
 ## Assumptions
 
-- Пользователь предоставит реальные данные CV и предпочтения; до этого используются шаблоны с `TODO`.
+- Реальное CV предоставлено: `/Users/Dzmitry_Tamashevich/work/smn/career-docs/2026-12-interview-prep/01-cv/cv-fullstack-2026-12-en.md`; профиль заполняется по нему без выдумок.
+- Целевая компенсация: $4 000 net/мес; gross-запрос ~$5 100 (обычная компания) или ~$4 530 (Astana Hub).
 - `career-ops` остаётся отдельным checkout в `career-ops/` (игнорируется корневым git).
 - KZ-парсеры переиспользуют backend-адаптеры/фиды, чтобы не дублировать логику интеграций (фича 002).

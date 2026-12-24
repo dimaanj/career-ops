@@ -55,13 +55,22 @@ production-режим, security headers, отдельный процесс Teleg
 ```text
 APP_ENV=development
 APP_BASE_URL=https://<tunnel>.trycloudflare.com
+BOT_NAME=
 BOT_TOKEN=
 ALLOWED_TELEGRAM_IDS=
 ADMIN_CHAT_ID=
 TELEGRAM_BOT_ENABLED=false
+TELEGRAM_NOTIFY_APPROVALS=false
 DEV_MODE=true
 INIT_DATA_TTL_SECONDS=3600
 ```
+
+## TODO (from grill)
+
+- Создать бота в `@BotFather`, зафиксировать `BOT_NAME`, `BOT_TOKEN`, `APP_BASE_URL`.
+- Решить, включать ли `TELEGRAM_NOTIFY_APPROVALS=true`; до подтверждения — `false`.
+- Выбрать туннель: по умолчанию `cloudflared`; альтернативы `ngrok`/VPS+Caddy.
+- Подтвердить TTL `initData` 3600 секунд.
 
 ## Testing
 

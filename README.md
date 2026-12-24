@@ -17,6 +17,7 @@
 ├── orchestration/                 # Шаблон handoff для Orca-воркеров
 ├── scripts/check.sh               # Единый quality gate: pytest + typecheck + E2E
 ├── ORCHESTRATION.md               # Флоу оркестрации и список пробелов
+├── TODO.md                        # Открытые решения и действия пользователя
 ├── backend/                       # FastAPI + SQLite API
 ├── frontend/                      # React + TypeScript + Vite Mini App + Playwright E2E
 ├── career-ops/                    # Установленный career-ops v2.0.0 (отдельный workspace)

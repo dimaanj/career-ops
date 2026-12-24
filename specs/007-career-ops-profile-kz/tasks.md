@@ -4,8 +4,8 @@
 
 ## Phase 1 — Шаблоны и setup
 
-- [ ] T701 Создать `career-ops-kz/templates/profile.yml` с Fullstack-архетипами, KZ/remote сегментами и блоком ЕАЭС
-- [ ] T702 Создать `career-ops-kz/templates/cv.md` с fact-lock правилами и `TODO`-плейсхолдерами
+- [ ] T701 Создать `career-ops-kz/templates/profile.yml` с Fullstack (TS/React/Node/NestJS) архетипами, вторичным Java/Spring, KZ/remote сегментами, блоком ЕАЭС и компенсацией ($4 000 net; gross $5 100/$4 530)
+- [ ] T702 Создать `career-ops-kz/templates/cv.md` с fact-lock правилами и `TODO`-плейсхолдерами; источник фактов — `cv-fullstack-2026-12-en.md`
 - [ ] T703 Создать `career-ops-kz/templates/_profile.md` с адаптивным фреймингом под KZ/Fullstack
 - [ ] T704 Создать `career-ops-kz/templates/portals.kz.snippet.yml` с фильтрами и local parser записями
 - [ ] T705 Написать `scripts/setup-career-ops.sh` (идемпотентно, `--force`, маркер в portals.yml)
@@ -26,6 +26,8 @@
 - [ ] T714 Проверить `node validate-portals.mjs` и ограниченный `node scan.mjs`
 - [ ] T715 Проверить, что реальные CV/контакты/токены не попадают в git
 - [ ] T716 Добавить чек-лист smoke и заполнения реальных данных в README
+- [ ] T719 Заполнить локальный `career-ops/cv.md` и `config/profile.yml` фактами из `cv-fullstack-2026-12-en.md` и вилкой $4 000 net; не коммитить ПДн
+- [ ] T720 Проверить, что ни один сгенерированный CV/оффер не содержит выдуманных фактов и ПДн в git
 
 ## Verification
 

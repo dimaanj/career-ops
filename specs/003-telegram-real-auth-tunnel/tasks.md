@@ -16,6 +16,8 @@
 - [ ] T307 Реализовать кнопку `web_app` на `APP_BASE_URL` и allowlist-проверку
 - [ ] T308 Добавить fake Bot API и тесты: кнопка, отказ чужому ID, отключённый бот
 - [ ] T309 Опционально: webhook endpoint с secret token и тестом
+- [ ] T319 TODO: создать бота в `@BotFather`, задать `BOT_NAME`/`BOT_TOKEN`/`APP_BASE_URL` и проверить кнопку меню
+- [ ] T320 TODO: решить по `TELEGRAM_NOTIFY_APPROVALS`; при включении слать уведомление в `ADMIN_CHAT_ID` без ПДн и текстов писем
 
 ## Phase 3 — HTTPS-туннель и документация
 

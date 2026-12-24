@@ -38,26 +38,43 @@ career-ops-kz/
 
 ```yaml
 candidate:
-  full_name: "TODO: ваше имя"
-  location: "TODO: город"
+  # Локальные значения берутся из CV, в шаблоне репозитория остаются плейсхолдеры.
+  full_name: "<из CV>"
+  location: "Minsk, Belarus"
   citizenship: "Belarus (EAEU)"
   work_authorization_kz: "No work permit required in Kazakhstan (EAEU Treaty, Art. 97)"
   relocation: "Ready to relocate to Almaty/Astana or work remotely"
 target_roles:
-  primary: ["Fullstack Engineer (Java/Spring + React/TS)", "Senior Java Backend Engineer"]
+  primary:
+    - "Fullstack Engineer (TypeScript/React/Node.js)"
+    - "Senior Frontend Engineer (React/Next.js)"
+    - "Node.js/NestJS Backend Engineer"
+  secondary:
+    - "Backend Java/Spring Engineer"
   archetypes:
-    - name: "Fullstack Java/React"
+    - name: "Fullstack TypeScript/React/Node"
       level: "Middle+/Senior"
       fit: "primary"
-    - name: "Backend Java/Kotlin"
+    - name: "Frontend React/Next.js"
       level: "Middle+/Senior"
       fit: "primary"
-    - name: "Integration/Platform Engineer"
-      level: "Middle+"
+    - name: "Backend Node.js/NestJS"
+      level: "Middle+/Senior"
+      fit: "primary"
+    - name: "Java/Spring Backend (legacy experience)"
+      level: "Middle"
       fit: "secondary"
 compensation:
-  target_range: "TODO: KZT/RUB/USD"
+  target_net: "4000 USD/month"
+  ask_regular_company: "~5100 USD gross/month (~2 350 000 KZT)"
+  ask_astana_hub: "~4530 USD gross/month (~2 090 000 KZT)"
+  basis: "Belarus citizen (EAEU), labor contract without work permit; Astana Hub tax benefits"
 ```
+
+CV source для локального заполнения:
+`/Users/Dzmitry_Tamashevich/work/smn/career-docs/2026-12-interview-prep/01-cv/cv-fullstack-2026-12-en.md`.
+В шаблонах репозитория персональные email/телефон/Telegram не хранятся; они копируются
+только в локальный `career-ops/cv.md` и `config/profile.yml`.
 
 `portals.yml` snippet:
 
@@ -97,8 +114,9 @@ tracked_companies:
     enabled: false   # включить после настройки фида
 ```
 
-`title_filter` positive: java, spring, fullstack, react, typescript, backend, full-stack;
-negative: intern, стажировка, sales, 1c, bitrix.
+`title_filter` positive: typescript, react, next.js, node.js, nestjs, fullstack, full-stack,
+frontend, backend; secondary (отдельный фильтр/правило): java, spring. Negative: intern,
+стажировка, sales, 1c, bitrix.
 
 ## Parsers
 
@@ -136,6 +154,13 @@ python3 -m pytest ../career-ops-kz/tests
 - `career-ops/` в корневом `.gitignore`;
 - в `career-ops-kz/` только шаблоны и фикстуры без ПДн;
 - `cv.md`/`profile.yml` с реальными данными не коммитятся.
+
+## Open TODOs (from grill)
+
+- Список KZ Telegram-каналов для первой волны.
+- Решить по Taylor.kz / Staffing.kz / Young&Junior.
+- Решить по двусторонней синхронизации статусов с career-ops.
+- Решить, нужна ли отдельная RU-версия CV.
 
 ## Risks
 

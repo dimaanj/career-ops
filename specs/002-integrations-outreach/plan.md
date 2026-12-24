@@ -61,6 +61,7 @@ HH_RESUME_ID=
 HH_APPLY_LIVE=false
 
 HUNTER_API_KEY=
+HUNTER_PLAN=free
 HUNTER_MIN_CONFIDENCE=0.85
 HUNTER_CACHE_TTL_DAYS=30
 
@@ -105,6 +106,13 @@ FORMS_SUBMIT_MODE=manual
 - Integration: approve → worker → dry-run/live(mock) → action/outreach_thread/events.
 - E2E: локальная тестовая форма Playwright (отдельный стенд), без реального ATS.
 - Live smoke: ручные скрипты с `*_LIVE=true`, отдельный чек-лист, не в CI.
+
+## Open TODOs (from grill)
+
+- Создать отдельный Gmail-ящик и получить OAuth; до этого `EMAIL_LIVE=false`.
+- Получить отдельный номер/аккаунт Telegram, `TG_API_ID`/`TG_API_HASH`/сессию; до этого
+  `TELEGRAM_LIVE=false`.
+- Решить по тарифу Hunter.io; по умолчанию `HUNTER_PLAN=free` (25 поисков/мес).
 
 ## Risks
 
