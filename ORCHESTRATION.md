@@ -52,7 +52,13 @@ OpenCode ищет скиллы в двух уровнях:
   - `stack-standards` — актуальные паттерны FastAPI/Pydantic v2/SQLAlchemy 2/Alembic и
     React 19/TS/Vite/Playwright, запрет устаревших идиом;
   - `docs-lookup` — проверка актуальной документации библиотек через Context7 MCP или
-    локальные исходники/типы установленных пакетов.
+    локальные исходники/типы установленных пакетов;
+  - `spec-github-issue` — создание и обновление GitHub issue по спеке: таблица
+    before → after, целевая Mermaid-диаграмма архитектуры, scope, требования, acceptance
+    checklist и delivery-статус; текст проходит через `asd-ste100` (STE-flavored);
+  - `pr-description` — создание и обновление тела PR по спеке: реальная таблица
+    before → after, актуальная Mermaid-диаграмма архитектуры на head PR, проверки, ADR,
+    риски; текст проходит через `asd-ste100` (STE-flavored).
 - В корневом `opencode.json` подключён MCP-сервер Context7
   (`https://mcp.context7.com/mcp`). Для повышенных лимитов задайте `CONTEXT7_API_KEY`.
   Если MCP недоступен воркеру DSH, `docs-lookup` требует fallback на официальные доки и
@@ -77,6 +83,10 @@ OpenCode ищет скиллы в двух уровнях:
 | Качество тестов | test-quality-review | `test-quality-review` | Test-writer, playwright E2E, этап REVIEW, мутационная проверка |
 | Финальный diff | pr-diff-reviewer | `pr-diff-reviewer` | Этап DIFF_REVIEW перед VERIFY/DONE и commit |
 | Документация | Context7 MCP + локальные доки | `docs-lookup` | Перед использованием незнакомого API; отчёт «Docs checked» |
+| Визуальные доказательства | `docs/evidence/README.md` | E2E worker + `pr-description`/`spec-github-issue` | 2–5 скриншотов ключевых флоу в PR и issue для UI-изменений |
+| GitHub issue спеки | проектный шаблон `orchestration/ISSUE_TEMPLATE.md` | `spec-github-issue` | Этап BRANCH, обновления статуса/PR/merge |
+| Описание PR | проектный шаблон `orchestration/PR_TEMPLATE.md` | `pr-description` | Этап PR, обновления после rebase/merge/новых проверок |
+| Язык доставки | ASD-STE100 (STE-flavored) | `asd-ste100` | Тексты issue и PR, README/ADR/отчёты для человека |
 
 Проектные копии — источник истины для воркеров. Атрибуция и ссылки на оригиналы лежат в
 `.opencode/skills/ATTRIBUTION.md`.
@@ -131,7 +141,7 @@ flowchart TD
 | 1. GRILL / BRAINSTORM | Оркестратор + пользователь | skills `brainstorming`, `grilling` или `/grill-me` в новом чате | варианты и решения в `grill.md` | подтверждение дизайна/ответы пользователя |
 | 2. SPEC | Оркестратор | `/speckit.specify`, `/speckit.clarify` | `spec.md`, `plan.md`, `tasks.md` | нет |
 | 3. PLAN | Оркестратор | `writing-plans`, `architecture-guidelines`, `/speckit.plan`, `/speckit.tasks`, `speckit.analyze` | план с контрактами, TDD-шагами и self-review, задачи | **Approve plan** от пользователя |
-| 3.4. BRANCH | Оркестратор | git worktree/branch, анализ пересечений файлов и зависимостей | ветка/worktree/base, матрица параллельности, PR stack и merge order | у каждой спеки свой worktree; пересечения файлов не идут параллельно |
+| 3.4. BRANCH | Оркестратор | `spec-github-issue` + `orchestration/ISSUE_TEMPLATE.md`, git worktree/branch, анализ пересечений файлов и зависимостей | GitHub issue с `spec`+`priority:*`, before/after и Mermaid-архитектурой; ветка/worktree/base, матрица параллельности, PR stack и merge order; обновлён `orchestration/STATUS.md` | у каждой спеки свой issue/worktree/PR; пересечения файлов не идут параллельно |
 | 3.5. CONTRACTS | Implementer/test-writer worker | `architecture-guidelines` | `schemas.py` + `contracts/api.md` + `types.ts` (или `none — <reason>`), контрактные тесты | контракт синхронен до реализации |
 | 4. IMPLEMENT | Orca worker `--agent dsh` | `orca orchestration worker-start`; skills architecture-guidelines, TDD, stack-standards, docs-lookup | изменения кода + RED/GREEN-отчёт | проверка evidence |
 | 5. REVIEW | Новый Orca worker, read-only | `requesting-code-review`, `architecture-guidelines`, `security-audit`, `test-quality-review` + `.opencode/agents/jobsearch-reviewer.md` | P0/P1/P2, architecture/security/test-quality отчёты, `Declined to judge` | вердикт |
@@ -139,9 +149,9 @@ flowchart TD
 | 6.2. SIMPLIFY | Implementer (allowed files) | `code-simplifier` | упрощение без изменения поведения; тесты зелёные | рефакторинг не меняет контракт |
 | 6.5. ADR | Оркестратор + implementer | проверка `docs/adr/**` и ссылок в коде | ADR-заметки и `ADR:`-ссылки | на каждую задачу есть ADR или `no new decisions` |
 | 6.8. DIFF_REVIEW | Новый read-only worker | `pr-diff-reviewer` + чек-лист handoff/AGENTS | отчёт PASS/CHANGES_REQUIRED по git diff | только allowed files, нет новых зависимостей/секретов, ADR/тесты есть |
-| 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh` | свежие зелёные проверки | **Human acceptance** |
+| 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh`, `docs/evidence/README.md` | свежие зелёные проверки + скриншоты ключевых флоу в `docs/evidence/<spec-id>/` или `Visual evidence: none — <reason>` | **Human acceptance** |
 | 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | локальный результат принят пользователем |
-| 8.5. PR | Оркестратор + воркеры | `gh pr create`, `orchestration/PR_TEMPLATE.md`, `orchestration/PARALLEL_SPECS.md` | PR по спеке/stack, checks, ADR, merge order; PR URL и merge SHA | **Human approval** на commit/push/PR; merge — без отдельного апрува после зелёного merge gate |
+| 8.5. PR | Оркестратор + воркеры | `pr-description`, `spec-github-issue`, `orchestration/PR_TEMPLATE.md`, `orchestration/ISSUE_TEMPLATE.md`, `orchestration/PARALLEL_SPECS.md` | PR по спеке/stack с `Closes #<issue>`, таблицей before → after, актуальной Mermaid-архитектурой, checks, ADR, merge order; обновлённый issue; PR URL и merge SHA | **Human approval** на commit/push/PR; merge — без отдельного апрува после зелёного merge gate |
 
 ## 5. Grill-me
 
@@ -207,7 +217,10 @@ orca orchestration worker-start \
 
 - `--agent dsh` используется для воркеров, потому что выбрана модель DeepSeek.
 - Handoff-файл создаётся по шаблону `orchestration/HANDOFF_TEMPLATE.md`.
-- Одна спека = отдельная ветка/worktree/PR. Параллельные спеки не пишут в один worktree.
+- Одна спека = GitHub issue + отдельная ветка/worktree/PR. Параллельные спеки не пишут в один worktree.
+- GitHub issue обязателен для каждой активной спеки; PR начинается с `Closes #<issue>`.
+- `orchestration/STATUS.md` обновляется оркестратором после каждого `[STATE: ...]` маркера;
+  смотреть статус: `./scripts/orchestrator-status.sh` или `watch -n 3 ./scripts/orchestrator-status.sh`.
 - Перед параллельным запуском проверяется пересечение файлов и зависимостей; общие hotspots
   (`config.py`, `main.py`, `schemas.py`, `types.ts`, CI, `scripts/check.sh`, `README.md`,
   `docs/adr/README.md`, миграции, `pyproject.toml`, `package.json`) требуют волны или
@@ -254,13 +267,17 @@ orca orchestration worker-start \
     (`schemas.py`/`contracts/api.md`/`types.ts`), `architecture-guidelines` соблюдены,
     RED/GREEN-доказательства есть, `SIMPLIFY` не изменил поведение, `security-audit` и
     `test-quality-review` без P0/P1, `pr-diff-reviewer` PASS, ADR-заметки и ссылки есть,
-    `./scripts/check.sh` зелёный, пользователь принял результат, задачи в `tasks.md`
-    отмечены.
+    скриншоты ключевых флоу есть для UI-изменений или записано
+    `Visual evidence: none — <reason>`, `./scripts/check.sh` зелёный, пользователь принял
+    результат, задачи в `tasks.md` отмечены.
 
 ## 8.1. Параллельные спеки, worktree и PR
 
 Полный чек-лист: [`orchestration/PARALLEL_SPECS.md`](orchestration/PARALLEL_SPECS.md),
-шаблон PR: [`orchestration/PR_TEMPLATE.md`](orchestration/PR_TEMPLATE.md).
+шаблон PR: [`orchestration/PR_TEMPLATE.md`](orchestration/PR_TEMPLATE.md), шаблон issue:
+[`orchestration/ISSUE_TEMPLATE.md`](orchestration/ISSUE_TEMPLATE.md), скиллы
+[`spec-github-issue`](.opencode/skills/spec-github-issue/SKILL.md) и
+[`pr-description`](.opencode/skills/pr-description/SKILL.md).
 
 - Одна спека = отдельная ветка (`Feature Branch` из `spec.md` или `spec/<feature-id>`),
   отдельный git worktree и один PR; разбиение спеки на несколько PR оформляется как
@@ -270,29 +287,71 @@ orca orchestration worker-start \
 - Перед стартом оркестратор фиксирует в handoff ветку, worktree, base, PR base, другие
   owned files, диапазон ADR-номеров. Воркер не выходит за свой worktree и allowed files.
 - После `DONE` и явного апрува пользователя оркестратор коммитит, пушит ветку и открывает
-  PR по шаблону (summary, spec, FR/SC, contracts, checks, ADR, risks, merge order).
+  PR через `pr-description` по шаблону `orchestration/PR_TEMPLATE.md`: summary, реальная
+  таблица before → after, актуальная Mermaid-диаграмма архитектуры, скриншоты ключевых
+  флоу, spec/FR/SC, grouped files, contracts, verification table с RED/GREEN, ADR, risks,
+  merge order.
+- Визуальные доказательства: для UI-изменений E2E-воркер или задача захвата сохраняет 2–5
+  скриншотов ключевых флоу в `docs/evidence/<spec-id>/` по `docs/evidence/README.md`.
+  Оркестратор проверяет их на текущем head, вставляет в PR и issue через raw URL с SHA и
+  следит, чтобы на изображениях были только seeded/synthetic данные. Если UI не менялся,
+  в PR и issue пишется `Visual evidence: none — <reason>`.
+- Issue спеки создаётся и обновляется через `spec-github-issue` по
+  `orchestration/ISSUE_TEMPLATE.md`: проблема, outcome, таблица before → after, целевая
+  Mermaid-архитектура, scope, requirements, acceptance checklist, delivery table и ссылки.
+  Оркестратор обновляет issue при смене статуса, появлении PR и после merge.
+- Тексты PR и issue пишутся на STE-flavored English по `asd-ste100`. Перед отправкой
+  оркестратор прогоняет `.opencode/skills/asd-ste100/scripts/ste-lint.py` по prose-части и
+  убирает hard findings. Диаграммы и таблицы сверяются с текущим diff и кодом.
 - Merge queue: PR мержатся автоматически в порядке зависимостей без отдельного апрува,
   если merge gate зелёный (свежие `./scripts/check.sh` и `git diff --check` на head PR,
-  P0/P1 закрыты, контракты синхронизированы). После merge родителя дочерняя ветка
-  rebase/update, конфликты решает implementer-воркер в allowed files, затем свежие проверки.
+  P0/P1 закрыты, контракты синхронизированы, описание PR соответствует head). После merge
+  родителя дочерняя ветка rebase/update, конфликты решает implementer-воркер в allowed
+  files, затем свежие проверки и обновление before/after, диаграммы и evidence в PR.
 - `pr-diff-reviewer`/CI на актуальном head PR — финальный гейт перед merge;
   непройденные P0/P1 блокируют merge, P2 уходят в follow-up.
+- GitHub-трекинг: issue на спеку (labels `spec`, `priority:P0`/`priority:P1`), PR с
+  `Closes #<issue>`, человекочитаемый статус в `orchestration/STATUS.md`; GitHub Project
+  опционален и не блокирует флоу. Если GitHub не закрыл issue после merge, оркестратор
+  закрывает его и ставит статус `Merged`.
 
 ## 9. Playwright E2E в пайплайне
 
-Playwright уже добавлен:
+Playwright поднимает отдельный backend и изолированную БД на прогон
+(`frontend/playwright.config.ts`, ADR 0008):
 
-- `frontend/playwright.config.ts` поднимает backend на `127.0.0.1:8001` с
-  `DEV_MODE=true`, `SEED_DEMO=true`, `DATABASE_URL=sqlite:///./data/e2e.db`.
-- Backend раздаёт `frontend/dist`, поэтому тест проверяет собранный Mini App.
-- Тесты лежат в `frontend/e2e/miniapp.spec.ts`: обзор, вакансии, апрув с правкой и
-  одобрением, экран агента.
+- Env-контракт: `E2E_PORT` (по умолчанию `8001`), `E2E_DB` (по умолчанию
+  `./data/e2e.db`, относительно `backend/`) и `E2E_RESET_TOKEN` (по умолчанию
+  `e2e-reset-token`, только для E2E). `webServer` удаляет выбранную БД
+  (+`-wal`/`-shm`), выполняет `alembic upgrade head` и запускает uvicorn с
+  `DEV_MODE=true`, `APP_ENV=development`, `E2E_TEST_MODE=true`, `E2E_RESET_TOKEN`,
+  `SEED_DEMO=true`, `DATABASE_URL=sqlite:///<E2E_DB>`.
+- `frontend/e2e/fixtures.ts` экспортирует `test`/`expect` с auto-фикстурой `resetDb`:
+  перед каждым тестом она вызывает `POST /api/v1/test/reset` с `X-E2E-Token` и
+  проверяет `200 {"status": "reset"}`. Все spec-файлы импортируют `test` из
+  `./fixtures`, поэтому порядок тестов не важен; локально `workers: 1`,
+  параллельность достигается CI shards.
+- Backend раздаёт `frontend/dist`, поэтому тесты проверяют собранный Mini App.
+  Тесты: `miniapp.spec.ts` (обзор, вакансии, апрув с правкой, агент),
+  `sse-live.spec.ts` (live SSE `Ждут апрува: 3 → 2` ≤5 с без reload и заголовок
+  `Last-Event-ID` при реконнекте), `polling-fallback.spec.ts` (обновление ≤15 с при
+  заблокированном SSE). Backend-тесты SSE/reset лежат в `backend/tests/test_sse.py` и
+  `backend/tests/test_test_support.py`.
 - Запуск: `cd frontend && npm run test:e2e` (сборка + Chromium, viewport 390×844).
+  После `npm run build` один тест из середины:
+  `npx playwright test e2e/sse-live.spec.ts`; свои порт/БД:
+  `E2E_PORT=8101 E2E_DB=./data/e2e-1.db npx playwright test`; shard-запуск:
+  `E2E_PORT=8102 E2E_DB=./data/e2e-2.db npx playwright test --shard=2/2`.
 - Артефакты падений: `frontend/test-results/` (screenshot, trace).
+- CI (`.github/workflows/ci.yml`): job `test` (backend `uv run pytest`, frontend
+  `npm run typecheck` и `npm run build`) и job `e2e` (matrix `shard: [1, 2]`, порты
+  `8101`/`8102`, БД `./data/e2e-1.db`/`./data/e2e-2.db`,
+  `npx playwright test --shard=<n>/2`, артефакты `playwright-artifacts-shard-<n>`).
 
 В пайплайне агента E2E-воркер получает роль `jobsearch-e2e-playwright`: добавляет тест
 на каждый пользовательский сценарий и на каждый исправленный баг, если он воспроизводим
-в браузере. Тесты обязательны до ревью-вердикта `APPROVE`.
+в браузере. Для нового поведения сначала фиксируется падающий тест (TDD RED), затем
+минимальная реализация и GREEN. Тесты обязательны до ревью-вердикта `APPROVE`.
 
 Полный локальный гейт:
 
@@ -301,7 +360,9 @@ Playwright уже добавлен:
 ```
 
 Он запускает `backend uv run pytest`, `frontend npm run typecheck` и
-`frontend npm run test:e2e`.
+`frontend npm run test:e2e`. Перед сдачей и коммитом дополнительно проверяются
+`cd frontend && npm run build`, `git diff --check` и (при изменениях E2E/CI) shard-прогон
+`npx playwright test --shard=1/2` и `--shard=2/2` с разными `E2E_PORT`/`E2E_DB`.
 
 ## 9.1. Спеки по пробелам (002–007)
 
@@ -340,9 +401,10 @@ ADR (Architecture Decision Record) фиксирует одно значимое 
 1. **Git-репозиторий и remote настроены** (`main`, GitHub). Стратегия веток/worktree/PR
    описана в разделе 8.1; оркестратор ведёт параллельные спеки в отдельных worktree и
    готовит mergeable PR после подтверждения пользователя.
-2. **GitHub Actions добавлен** (`.github/workflows/ci.yml`): backend pytest, frontend
-   typecheck/build/Playwright, артефакты падений. Остаётся push в GitHub и расширение
-   гейтов из `ongoing/P1-006-production-quality/` (ruff/mypy/coverage/ESLint/audit).
+2. **GitHub Actions добавлен** (`.github/workflows/ci.yml`): job `test` (backend pytest,
+   frontend typecheck/build) и job `e2e` (matrix shard 1/2 с изолированными
+   `E2E_PORT`/`E2E_DB`), артефакты падений. Остаётся push в GitHub и расширение гейтов
+   из `ongoing/P1-006-production-quality/` (ruff/mypy/coverage/ESLint/audit).
 3. **Реальные интеграции не подключены.** `EXECUTION_MODE=simulated`: нет Gmail/SMTP,
    Telegram Telethon, форм, Hunter.io, hh.kz API, Astana Hub, парсинга вакансий. Email
    и сообщения реально не отправляются.
@@ -364,14 +426,14 @@ ADR (Architecture Decision Record) фиксирует одно значимое 
 
 9. **Нет lint/format/coverage-гейтов:** нет `ruff`, `mypy`, ESLint для frontend,
    порога покрытия.
-10. **SSE не покрыт автоматическими тестами** на уровне backend и E2E (есть только
-    проверка 401).
+10. **SSE покрыт тестами (P0-003):** backend lifecycle/`Last-Event-ID`/heartbeat и E2E
+    live SSE/polling fallback.
 11. **Редактирование CV ограничено текстом.** Нет PDF-превью, визуального diff CV,
     настроек профиля в UI (settings endpoint есть, экрана нет).
 12. **Нет очереди исполнения и follow-up.** `approve` создаёт `sent` синхронно; нет
     статусов `sending/failed`, ретраев, чтения ответов и напоминаний.
-13. **E2E-тесты серийные и мутируют общую демо-БД.** Нужна изоляция по тестам или reset
-    endpoint, иначе параллельный запуск будет нестабильным.
+13. **E2E-тесты изолированы (P0-003):** reset-фикстура перед каждым тестом, свежая БД и
+    отдельный порт на прогон/shard.
 14. **Нет матрицы устройств/тем.** Не проверены dark/light, safe-area, BackButton,
     MainButton Telegram, accessibility.
 15. **`career-ops` не настроен под профиль.** `cv.md`, `profile.yml`, `portals.yml`
@@ -391,5 +453,6 @@ opencode
 4. Подтвердите план.
 5. Оркестратор создаст/проверит ветку и worktree, запустит Orca-воркеров и проведёт
    `REVIEW → FIX_AND_TESTS → SIMPLIFY → ADR → DIFF_REVIEW → VERIFY`.
-6. После приёмки и отдельного апрува оркестратор откроет PR по шаблону; merge идёт
+6. После приёмки и отдельного апрува оркестратор откроет PR через `pr-description` по
+   шаблону с `Closes #<issue>`, таблицей before → after и Mermaid-архитектурой; merge идёт
    автоматически после зелёного merge gate, затем merge queue для параллельных спек.

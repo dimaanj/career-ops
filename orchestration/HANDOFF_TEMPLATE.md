@@ -22,7 +22,11 @@ Read `.opencode/agents/<role>.md` and follow it.
 - `.opencode/skills/requesting-code-review/SKILL.md` (reviewer tasks)
 - `.opencode/skills/verification-before-completion/SKILL.md`
 - `.opencode/skills/writing-plans/SKILL.md` (when implementing a plan task)
+- `.opencode/skills/asd-ste100/SKILL.md` (STE-flavored mode for README, ADR, review, and
+  delivery text that a human reads)
 - For this repo's stack rules, enforce `stack-standards` even if the task does not name it.
+- The orchestrator applies `spec-github-issue` and `pr-description` after worker reports.
+  Workers return the source facts; they do not edit GitHub issues or PRs.
 
 ## Goal
 <one paragraph: what must be true after this task>
@@ -42,6 +46,7 @@ Read `.opencode/agents/<role>.md` and follow it.
 - Worktree: `<worktree name or current>` (never edit another spec's worktree)
 - Branch: `<feature-branch>` | Base: `<main or parent spec branch>`
 - PR base / stack dependency: `<main or parent PR / none>`
+- GitHub issue: `<#<number> or pending — orchestrator creates it>`
 - Other specs' owned files to avoid: `<paths or none>`
 - PR body template: `orchestration/PR_TEMPLATE.md` (prepared by orchestrator after approval;
   workers do not commit/push/open PRs)
@@ -50,6 +55,8 @@ Read `.opencode/agents/<role>.md` and follow it.
 - `<path>` — <why>
 - `<path>` — <why>
 - `docs/adr/**` — create/update ADR notes and template/README if this task makes decisions.
+- `docs/evidence/<spec-id>/**` — only for a worker that captures key-flow screenshots for
+  a user-visible change; follow `docs/evidence/README.md`.
 
 ## Architecture and contracts (per architecture-guidelines)
 - Contract-first: list contract files to change/confirm — `backend/app/schemas.py`,
@@ -130,5 +137,15 @@ regression test first, one minimal fix, then green.
 - ADR files created or updated, or `ADR: no new decisions`.
 - Code decision links added with file and symbol locations.
 - Exact checks with pass/fail counts and full-suite result.
+- Delivery facts for the spec issue and PR:
+  - before/after behavior per changed area (state the base behavior and the new behavior);
+  - changed components and connections for the Mermaid architecture diagram, with real
+    file and contract names;
+  - changed files grouped by area with one-line reasons;
+  - contracts changed or `none`, compatibility note, and ADR list;
+  - review/security/test-quality/diff-review verdicts and P2 follow-ups;
+  - visual evidence for user-visible flows: saved file paths under
+    `docs/evidence/<spec-id>/`, viewport, flow name, and proof, or `none — no UI change`;
+  - residual risks, rollback or migration notes.
 - Remaining risks/blockers.
 ```

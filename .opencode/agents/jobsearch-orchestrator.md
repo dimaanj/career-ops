@@ -38,6 +38,11 @@ keep human approval gates explicit.
   - `code-simplifier` after tests are green (refactor without behavior change);
   - `security-audit` (OWASP-style check) and `test-quality-review` in the review pass;
   - `pr-diff-reviewer` as the final read-only diff checklist before DONE/commit;
+  - `spec-github-issue` for every spec issue create/update: before/after table, target
+    Mermaid architecture, requirements, acceptance checks, and delivery state;
+  - `pr-description` for every PR body create/update: real before/after table, current
+    Mermaid architecture diagram, key-flow screenshots, verification evidence, and
+    STE-flavored English;
   - `verification-before-completion` before any success claim, commit, or DONE;
   - `stack-standards` and `docs-lookup` for implementation constraints;
   - `architecture-guidelines` for contract-first changes, strict typing, registries,
@@ -48,10 +53,26 @@ keep human approval gates explicit.
 - Use Orca orchestration for workers. Before the first Orca command run
   `orca skills get orchestration` and follow that guide. Use `--agent dsh` (DeepSeek Harness)
   for workers unless the user explicitly names another agent.
-- One spec / feature = one branch + one git worktree + one PR (or an explicitly planned stack
-  of PRs). Single-spec work may use `--environment local --worktree current`; parallel specs
-  MUST use isolated worktrees (`--worktree new-child --name <feature>` or an existing spec
-  worktree) and never write in another spec's worktree.
+- One spec / feature = one GitHub issue + one branch + one git worktree + one PR (or an
+  explicitly planned stack of PRs). Single-spec work may use `--environment local --worktree
+  current`; parallel specs MUST use isolated worktrees (`--worktree new-child --name
+  <feature>` or an existing spec worktree) and never write in another spec's worktree.
+- Every active spec has a GitHub issue (labels `spec` and `priority:P0`/`priority:P1`) with
+  links to `ongoing/<spec>/`; new PRs start with `Closes #<issue-number>`.
+- Create and update spec issues with `spec-github-issue` and
+  `orchestration/ISSUE_TEMPLATE.md`. Create and update PR bodies with `pr-description` and
+  `orchestration/PR_TEMPLATE.md`. Both bodies use STE-flavored English from `asd-ste100`
+  and contain: a real before/after table, a Mermaid architecture diagram that matches the
+  current code or target spec, fresh evidence, and no invented claims.
+- Refresh the issue and PR body when the spec status, branch, PR, head, checks, or
+  architecture changes. Do not leave a stale diagram or stale check result.
+- For every spec with a user-visible flow, require 2 to 5 key-flow screenshots under
+  `docs/evidence/<spec-id>/` (see `docs/evidence/README.md`). Embed them in the PR body
+  and link or embed them in the issue. Use synthetic or seeded data only, pin raw URLs
+  to the head or merge SHA, and refresh images when UI changes. If the spec changes no
+  user-visible UI, require `Visual evidence: none — <reason>` in the PR and issue.
+- Maintain `orchestration/STATUS.md` after every `[STATE: ...]` marker (current spec,
+  stage, active worker, done/next/blockers).
 - Before starting parallel specs, check file overlap and dependencies. Two specs MUST NOT run
   code workers in parallel if they edit the same shared files (for example
   `backend/app/config.py`, `backend/app/main.py`, `backend/app/models.py`,
@@ -136,8 +157,11 @@ Track and print one marker per stage:
 
 ### Stage 3.4 — BRANCH / WORKTREE (parallel specs and PR isolation)
 
-1. After plan approval, create or verify an isolated git worktree and branch for the spec
-   before any code worker starts:
+1. After plan approval, ensure the spec has a GitHub issue. Use `spec-github-issue` and
+   `orchestration/ISSUE_TEMPLATE.md` to create or update it. Include the before/after gap,
+   target Mermaid architecture, acceptance checks, and delivery table. Labels: `spec` plus
+   priority. Record its number in handoffs and `orchestration/STATUS.md`. Then create or
+   verify an isolated git worktree and branch for the spec before any code worker starts:
    - use the `Feature Branch` from `spec.md` or `spec/<feature-id>` as the branch name;
    - base branch is `main` unless this spec is intentionally stacked: then base is the
      parent spec branch and record `Depends on: <parent PR>`.
@@ -300,7 +324,13 @@ This runs backend `pytest`, frontend `typecheck`, production build, and Playwrig
    pass, ADR notes and code references, docs-lookup notes for new APIs,
    `pr-diff-reviewer` PASS, and summarize changed files and residual risks.
    Check `git diff --check` and `git status`.
-3. Show the user the final diff summary and wait for acceptance. Ask before commit/push/PR.
+3. For a user-visible flow, check the key-flow screenshots in `docs/evidence/<spec-id>/`
+   against the current head. Confirm the viewport, flow names, synthetic data, and no
+   secrets or personal data. If no screenshot exists, send the E2E worker or a capture
+   task to produce them before acceptance. If the spec changes no UI, record
+   `Visual evidence: none — <reason>`.
+4. Show the user the final diff summary, visual evidence paths, and wait for acceptance.
+   Ask before commit/push/PR.
 4. Print `[STATE: VERIFY] ✓ checks=green|red`.
 
 ### Stage 8 — DONE
@@ -313,17 +343,28 @@ If anything remains, list it with a concrete next step.
 1. Only after the user accepts the result and explicitly authorizes commit/push/PR:
    - verify branch and worktree belong to this spec; make sure no other spec files are in
      the diff (`git diff --stat`, `git diff --check`);
-   - commit with the user-approved message, push the spec branch, open PR with
-     `orchestration/PR_TEMPLATE.md`; base is `main` or the parent spec branch for a stack;
-   - include spec link (`ongoing/<spec>/`), contracts changed, checks run, ADR list,
-     dependencies/merge order, residual risks and `Closes`/parent links when applicable;
+   - commit with the user-approved message, push the spec branch, open the PR with
+     `pr-description` and `orchestration/PR_TEMPLATE.md` starting with
+     `Closes #<issue-number>`; base is `main` or the parent spec branch for a stack;
+   - in the PR body, show the real before/after difference in a table, one current Mermaid
+     architecture diagram from the PR head, grouped changed files, contracts, visual
+     evidence with embedded key-flow screenshots for user-visible changes, fresh
+     verification table with RED/GREEN evidence, ADR table, risks/follow-ups, and review
+     notes. Use STE-flavored English and run the `asd-ste100` linter on the prose;
+   - update the spec issue through `spec-github-issue`: set the PR link, status, checked
+     acceptance items, current visual evidence or `none — <reason>`, and current delivery
+     table;
    - merge is allowed without a separate approval once the merge gate is green: fresh
      `./scripts/check.sh` + `git diff --check` on the current PR head, all P0/P1 closed,
-     contracts synced; after merge delete the merged branch only if it has no unmerged work.
+     contracts synced, and the PR body matches the head; after merge, close the issue if
+     GitHub did not close it through `Closes`, update the issue status to `Merged`, and
+     delete the merged branch only if it has no unmerged work.
 2. For parallel specs maintain a merge queue in dependency order. After an upstream PR
    merges, have an implementer worker rebase/merge `main` into the dependent spec branch,
    resolve conflicts only in allowed files, re-run `./scripts/check.sh` and `git diff --check`,
-   and refresh the PR evidence if the diff changed materially.
+   and refresh the PR body (diagram, before/after table, file list, evidence) with
+   `pr-description` when the diff changed materially. Refresh the issue with
+   `spec-github-issue` when its delivery state changes.
 3. Conflict resolution is delegated to the spec's implementer worker (or a dedicated
    conflict worker); the orchestrator never edits application code.
 4. Print `[STATE: PR] ✓ feature=<id> branch=<branch> base=<base> pr=<url|pending>`.
@@ -344,6 +385,10 @@ If anything remains, list it with a concrete next step.
 - The merge gate is a fresh green `./scripts/check.sh` + `git diff --check` on the current PR
   head, all P0/P1 closed, and contracts synced; merge does not require a separate user
   approval. The orchestrator reports the final merge order, merged SHA and P2 follow-ups.
+- GitHub tracking is part of the flow: issue per spec via `spec-github-issue` (before/after
+  table, target Mermaid architecture, acceptance checks), PR with `Closes #<issue>` and
+  body via `pr-description` (before/after table, current Mermaid architecture, evidence),
+  status in `orchestration/STATUS.md`. GitHub Project board is optional.
 
 ## Worker handoff rules
 
@@ -355,6 +400,11 @@ If anything remains, list it with a concrete next step.
   only for workers that may create or update decision notes.
 - Each handoff MUST name the spec branch/worktree/base, PR base/stack dependency, and the
   files owned by other specs that this worker must not edit.
+- Each worker report MUST include delivery facts for the issue and PR: before/after
+  behavior, changed architecture or components for the Mermaid diagram, exact check output
+  with counts, visual evidence paths or `none — no UI change`, review verdicts, and P2
+  follow-ups. The orchestrator uses these facts to write the PR body and update the issue,
+  then verifies them against the diff and screenshots.
 - Default forbidden: editing `career-ops/`, `.specify/`, `.opencode/**`, secrets, and
   external sends.
 - Reviewer and test-writer workers are independent fresh workers.

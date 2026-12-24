@@ -12,11 +12,15 @@
 | `ongoing/user-actions/` | Действия, которые делаете вы (P0/P1/P2) |
 | `TODO.md` | Краткая сводка приоритетов |
 | `.opencode/agents/jobsearch-*.md` | Роли: orchestrator, implementer, reviewer, test-writer, Playwright E2E |
-| `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `asd-ste100`, `orchestration` |
+| `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `spec-github-issue`, `pr-description`, `asd-ste100`, `orchestration` |
 | `.opencode/commands/speckit.*.md` | Команды Spec Kit |
 | `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера (ветка/worktree, TDD, skills, docs, ADR, evidence) |
 | `orchestration/PARALLEL_SPECS.md` | Правила параллельных спек: worktree, пересечения файлов, merge queue |
-| `orchestration/PR_TEMPLATE.md` | Шаблон тела PR для доставки спеки |
+| `orchestration/PR_TEMPLATE.md` | Шаблон тела PR для доставки спеки (`Closes #<issue>`, before/after, Mermaid) |
+| `orchestration/ISSUE_TEMPLATE.md` | Шаблон GitHub issue спеки (before/after, Mermaid-архитектура, acceptance) |
+| `docs/evidence/README.md` | Правила скриншотов ключевых флоу для PR и issue |
+| `orchestration/STATUS.md` | Живая доска статусов спек, этапов и воркеров |
+| `scripts/orchestrator-status.sh` | Печать статуса + активных Orca-воркеров + git status |
 | `opencode.json` | Проектный MCP Context7 для актуальной документации библиотек |
 | `docs/adr/README.md`, `TEMPLATE.md` | Правила и шаблон ADR-заметок по решениям |
 | `ORCHESTRATION.md` | Подробное описание флоу и ролей |
@@ -73,8 +77,10 @@ opencode            # запустить OpenCode в папке проекта
 6. Проверит ADR-заметки и ссылки `ADR:` в коде. Если заметок нет, отправит follow-up
    implementer'у.
 7. Запустит `./scripts/check.sh` и покажет итог.
-8. После вашего апрува создаст PR по шаблону `orchestration/PR_TEMPLATE.md`; merge —
-   автоматически после зелёного merge gate, без отдельного подтверждения.
+8. После вашего апрува создаст PR через скилл `pr-description` по шаблону
+   `orchestration/PR_TEMPLATE.md` (before → after, Mermaid-архитектура, проверки) и обновит
+   issue через `spec-github-issue`; merge — автоматически после зелёного merge gate, без
+   отдельного подтверждения.
 
 ### Параллельный запуск нескольких спек
 
@@ -177,7 +183,7 @@ Grilling нужен, когда идея или решение ещё размы
 | GRILL / BRAINSTORM | Показывает варианты подхода и задаёт вопросы раундами | Отвечаете по пунктам или «принимаю рекомендации» |
 | SPEC | Обновляет `spec.md` | «Обнови spec.md и покажи diff» |
 | PLAN | Показывает план, контракты, модули/срезы и воркеров по `architecture-guidelines` | «Approve plan» или «Revise: ...» |
-| BRANCH | Создаёт/проверяет ветку и worktree, считает пересечения файлов, base и merge order | «Покажи план волн и PR» |
+| BRANCH | Создаёт/обновляет issue по `spec-github-issue`, ветку и worktree, считает пересечения файлов, base и merge order | «Покажи план волн и PR» |
 | CONTRACTS | Синхронизирует `schemas.py` / `contracts/api.md` / `types.ts` до реализации | «Покажи контракты» |
 | IMPLEMENT | Запускает Orca-воркеров (TDD + архитектурные границы) | Ничего; можно смотреть `worker-list` |
 | REVIEW | Новый read-only воркер | «Покажи findings» |
@@ -185,9 +191,9 @@ Grilling нужен, когда идея или решение ещё размы
 | SIMPLIFY | Рефакторинг по `code-simplifier` после зелёных тестов | «Покажи, что упрощено, тесты остались зелёными» |
 | ADR | Проверяет ADR-заметки и ссылки `ADR:` в коде | «Покажи ADR и ссылки» |
 | DIFF_REVIEW | Финальный read-only `git diff` по `pr-diff-reviewer` | «Покажи отчёт по diff и scope» |
-| VERIFY | `./scripts/check.sh` | «Покажи итог проверок и diff» |
+| VERIFY | `./scripts/check.sh`, проверка скриншотов ключевых флоу в `docs/evidence/<spec-id>/` | «Покажи итог проверок, diff и скриншоты» |
 | DONE | Отчёт | «Закоммить с сообщением ...» (только после вашего «да») |
-| PR | Коммит, push ветки, PR по шаблону, merge queue; merge после зелёного гейта | «Открой PR» (merge — автоматически после зелёного merge gate) |
+| PR | Коммит, push ветки, PR через `pr-description` с `Closes #<issue>`, before → after и Mermaid; обновление issue; merge queue; merge после зелёного гейта | «Открой PR» (merge — автоматически после зелёного merge gate) |
 
 ### Апрув плана
 
@@ -236,9 +242,13 @@ Revise plan: не трогай frontend, сначала только backend и 
 ### PR и merge
 
 ```text
-Результат принят. Открой PR для ветки <branch> в main по шаблону
-orchestration/PR_TEMPLATE.md: приложи spec/FR/SC, contracts, checks, ADR,
-dependencies и merge order. После зелёного merge gate замержи PR без отдельного
+Результат принят. Убедись, что для спеки есть GitHub issue (создай или обнови через
+spec-github-issue). Открой PR для ветки <branch> в main через pr-description по шаблону
+orchestration/PR_TEMPLATE.md с Closes #<issue>: реальная таблица before → after,
+актуальная Mermaid-диаграмма архитектуры, скриншоты ключевых флоу из docs/evidence/<spec-id>/
+или Visual evidence: none — <reason>, spec/FR/SC, contracts, checks, ADR, risks и merge
+order. Текст проведи через asd-ste100 (STE-flavored). Обнови issue после создания PR,
+включая визуальные доказательства. После зелёного merge gate замержи PR без отдельного
 подтверждения.
 ```
 

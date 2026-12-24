@@ -64,12 +64,18 @@ that contract and keep the config and tests in sync.
 - Apply `test-quality-review`: each E2E test catches a named break, checks user-visible
   behavior, has no mock-only assertions, no weakened approval/auth checks, and no
   order dependence; no secrets/real network in tests.
+- When the handoff covers a user-visible flow, capture 2 to 5 key-flow screenshots from
+  the running app and save them under `docs/evidence/<spec-id>/`. Follow
+  `docs/evidence/README.md`: mobile viewport 390×844 for the Mini App, lowercase ASCII
+  names, seeded demo data only, no real contacts, CV data, tokens, or `initData`. Use a
+  local Playwright capture or the Orca browser CLI. Do not add screenshot-only tests to
+  CI.
 - Run:
 
 ```bash
 cd frontend && npm run test:e2e
 ```
 
-Report test names, RED/GREEN evidence, pass/fail, duration, and any flaky selectors. If a
-test fails because of production behavior, include the screenshot/trace path and the exact
-failing step.
+Report test names, RED/GREEN evidence, pass/fail, duration, and any flaky selectors. List
+the saved evidence file paths and the flow each screenshot proves. If a test fails because
+of production behavior, include the screenshot/trace path and the exact failing step.

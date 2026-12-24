@@ -18,6 +18,9 @@ These skills are adapted and condensed for the Job Search Mini App repository:
   SQLAlchemy + React/Vite in this repo.
 - `docs-lookup` — integrates [Context7](https://context7.com/) MCP with local
   installed-package fallback.
+- `spec-github-issue`, `pr-description` — project delivery-writing skills: before/after
+  tables, current Mermaid architecture diagrams, factual evidence, and STE-flavored text
+  via `asd-ste100`.
 - Existing project copies: `grill-me`, `grilling`, `asd-ste100`, `orchestration`.
 
 The project copies are authoritative for workers. When upstream changes a skill

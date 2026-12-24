@@ -35,6 +35,7 @@ NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 | Regression test works | Тест падал без фикса и прошёл с ним | «тест написал» |
 | Worker completed | Проверены `git diff`/файлы и его команды | только отчёт воркера |
 | Task done | Line-by-line по `tasks.md`, `FR-*`, ADR-чеклист | «тесты зелёные» |
+| UI flow proven | Скриншоты из `docs/evidence/<spec-id>/` на текущем head + команда/источник | старый скриншот, макет или «выглядит нормально» |
 
 ## Обязательные действия агента
 
@@ -44,6 +45,9 @@ NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 - Reviewer: указывает, что реально запускал, а что только просмотрел в диффе.
 - Оркестратор: перед `VERIFY`/`DONE` запускает `./scripts/check.sh` или подтверждает
   свежий полный прогон; перед коммитом проверяет `git diff --check` и статус.
+- E2E worker и оркестратор: для UI-изменений сохраняют 2–5 скриншотов ключевых флоу в
+  `docs/evidence/<spec-id>/` по `docs/evidence/README.md` и прикладывают их в PR и issue.
+  Если UI не менялся, пишут `Visual evidence: none — <reason>`.
 - Перед `commit`/`push`/`PR`: отдельное подтверждение пользователя, проверки свежие.
 
 ## Красные флаги

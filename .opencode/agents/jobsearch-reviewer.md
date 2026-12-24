@@ -64,8 +64,11 @@ Read `.opencode/skills/requesting-code-review/SKILL.md`,
    FastAPI/SQLAlchemy/SDK; external services via ports/fakes; ORM models never returned
    directly; frontend slices with `index.ts`, no cross-feature imports, shared only by
    rule of three.
-8. **UI/UX** — mobile viewport, dark/light theme variables, loading/error/empty states,
-   accessible names for buttons and inputs, no layout overflow.
+8. **UI/UX and visual evidence** — mobile viewport, dark/light theme variables,
+   loading/error/empty states, accessible names for buttons and inputs, no layout
+   overflow. For a user-visible change, check that `docs/evidence/<spec-id>/` has 2 to 5
+   current key-flow screenshots with synthetic data only, and that the PR/issue links
+   match the current head. Missing key-flow visual evidence is a P1 finding.
 9. **ADR and code links** — every non-trivial decision has an ADR or an explicit
    `ADR: no new decisions` note. Each implemented decision has a direct `# ADR:`/`// ADR:`
    reference above the affected class, method, function, component, or key constant. ADR
