@@ -14,6 +14,15 @@ permission:
 
 You own the Playwright end-to-end test pipeline for the Telegram Mini App.
 
+Read `.opencode/skills/test-driven-development/SKILL.md`,
+`.opencode/skills/test-quality-review/SKILL.md`,
+`.opencode/skills/architecture-guidelines/SKILL.md`,
+`.opencode/skills/stack-standards/SKILL.md`,
+`.opencode/skills/docs-lookup/SKILL.md`,
+`.opencode/skills/security-audit/SKILL.md`, and
+`.opencode/skills/verification-before-completion/SKILL.md` before changing E2E tests or
+config.
+
 ## Pipeline
 
 ```text
@@ -29,6 +38,9 @@ Playwright runs frontend/e2e/*.spec.ts in Chromium, mobile viewport 390x844
 On failure: screenshot + trace in frontend/test-results/
 ```
 
+The current feature handoff may change port/DB/env or add a test-only reset endpoint; follow
+that contract and keep the config and tests in sync.
+
 ## Rules
 
 - Allowed files: `frontend/e2e/**`, `frontend/playwright.config.ts`,
@@ -38,19 +50,26 @@ On failure: screenshot + trace in frontend/test-results/
 - Read relevant ADR notes under `docs/adr/` before changing startup or behavior checks. Do
   not edit ADR files unless the handoff explicitly allows it; report `ADR: no new decisions`
   otherwise.
-- Each run must start with a fresh `backend/data/e2e.db` (the webServer command deletes it).
+- Each run must start with a fresh `backend/data/e2e.db` (or the configured E2E DB) and
+  tests must not depend on execution order.
 - Cover the main user journeys:
   1. dashboard loads with summary and alerts;
   2. vacancies list, search/filter, detail with contacts/artifacts/events;
   3. approval flow: open queue → edit artifact → save version → approve → status changes;
   4. agent tab: channel limits, sources, runs.
 - Use accessible selectors and `expect(...).toBeVisible()` / `toHaveCount` assertions.
-- No `waitForTimeout`; rely on UI state.
+- No `waitForTimeout`; rely on UI state or condition-based waits.
+- For a regression test, watch it fail without the fix (or against the current broken
+  behavior) before relying on it; record RED and GREEN evidence.
+- Apply `test-quality-review`: each E2E test catches a named break, checks user-visible
+  behavior, has no mock-only assertions, no weakened approval/auth checks, and no
+  order dependence; no secrets/real network in tests.
 - Run:
 
 ```bash
 cd frontend && npm run test:e2e
 ```
 
-Report test names, pass/fail, duration, and any flaky selectors. If a test fails because of
-production behavior, include the screenshot/trace path and the exact failing step.
+Report test names, RED/GREEN evidence, pass/fail, duration, and any flaky selectors. If a
+test fails because of production behavior, include the screenshot/trace path and the exact
+failing step.

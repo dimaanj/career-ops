@@ -12,9 +12,10 @@
 | `ongoing/user-actions/` | Действия, которые делаете вы (P0/P1/P2) |
 | `TODO.md` | Краткая сводка приоритетов |
 | `.opencode/agents/jobsearch-*.md` | Роли: orchestrator, implementer, reviewer, test-writer, Playwright E2E |
-| `.opencode/skills/` | Проектные копии `grill-me`, `grilling`, `asd-ste100`, `orchestration` |
+| `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `asd-ste100`, `orchestration` |
 | `.opencode/commands/speckit.*.md` | Команды Spec Kit |
-| `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера |
+| `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера (TDD, skills, docs, ADR, evidence) |
+| `opencode.json` | Проектный MCP Context7 для актуальной документации библиотек |
 | `docs/adr/README.md`, `TEMPLATE.md` | Правила и шаблон ADR-заметок по решениям |
 | `ORCHESTRATION.md` | Подробное описание флоу и ролей |
 | `scripts/check.sh` | Общий гейт: pytest + typecheck + Playwright E2E |
@@ -148,13 +149,16 @@ Grilling нужен, когда идея или решение ещё размы
 | Этап | Что делает агент | Что пишете вы |
 |---|---|---|
 | INTAKE | Читает спеку, проверяет блокеры | «Начни с INTAKE по спеке ...» |
-| GRILL | Задаёт вопросы раундами | Отвечаете по пунктам или «принимаю рекомендации» |
+| GRILL / BRAINSTORM | Показывает варианты подхода и задаёт вопросы раундами | Отвечаете по пунктам или «принимаю рекомендации» |
 | SPEC | Обновляет `spec.md` | «Обнови spec.md и покажи diff» |
-| PLAN | Показывает план и воркеров | «Approve plan» или «Revise: ...» |
-| IMPLEMENT | Запускает Orca-воркеров | Ничего; можно смотреть `worker-list` |
+| PLAN | Показывает план, контракты, модули/срезы и воркеров по `architecture-guidelines` | «Approve plan» или «Revise: ...» |
+| CONTRACTS | Синхронизирует `schemas.py` / `contracts/api.md` / `types.ts` до реализации | «Покажи контракты» |
+| IMPLEMENT | Запускает Orca-воркеров (TDD + архитектурные границы) | Ничего; можно смотреть `worker-list` |
 | REVIEW | Новый read-only воркер | «Покажи findings» |
-| FIX_AND_TESTS | Фиксы + pytest/Playwright | «Исправь P1 и добавь регрессионный тест» |
+| FIX_AND_TESTS | Фиксы + pytest/Playwright, security-audit и test-quality-review | «Исправь P1 и добавь регрессионный тест» |
+| SIMPLIFY | Рефакторинг по `code-simplifier` после зелёных тестов | «Покажи, что упрощено, тесты остались зелёными» |
 | ADR | Проверяет ADR-заметки и ссылки `ADR:` в коде | «Покажи ADR и ссылки» |
+| DIFF_REVIEW | Финальный read-only `git diff` по `pr-diff-reviewer` | «Покажи отчёт по diff и scope» |
 | VERIFY | `./scripts/check.sh` | «Покажи итог проверок и diff» |
 | DONE | Отчёт | «Закоммить с сообщением ...» (только после вашего «да») |
 

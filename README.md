@@ -20,8 +20,9 @@
 ├── .github/workflows/ci.yml       # GitHub Actions: pytest + typecheck + build + Playwright
 ├── .specify/                      # Spec Kit шаблоны, скрипты, конституция
 ├── .opencode/commands/            # /speckit.* команды для OpenCode
-├── .opencode/skills/              # Проектные копии grill-me, grilling, asd-ste100, orchestration
+├── .opencode/skills/              # grill-me, grilling, brainstorming, writing-plans, TDD, debugging, review, verification, stack-standards, architecture-guidelines, docs-lookup, code-simplifier, security-audit, test-quality-review, pr-diff-reviewer
 ├── .opencode/agents/              # Оркестратор, implementer, reviewer, test-writer, Playwright E2E
+├── opencode.json                  # Проектный MCP: Context7 для актуальной документации
 ├── orchestration/                 # Шаблон handoff для Orca-воркеров
 ├── docs/adr/                      # ADR-заметки по решениям и шаблон
 ├── scripts/check.sh               # Единый quality gate: pytest + typecheck + E2E

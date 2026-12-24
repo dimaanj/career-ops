@@ -26,29 +26,82 @@ OpenCode ищет скиллы в двух уровнях:
 
 - В `.opencode/skills/` добавлены проектные копии: `grill-me`, `grilling`, `asd-ste100`,
   `orchestration`. Проектная копия имеет приоритет над глобальной.
+- Добавлены проектные workflow-скиллы из лучших практик (адаптированы под стек и
+  конституцию проекта):
+  - `brainstorming` — цель, варианты подхода, дизайн и гейт до плана/кода;
+  - `writing-plans` — план с точными файлами, интерфейсами, TDD-шагами и self-review;
+  - `test-driven-development` — железное правило RED → GREEN → REFACTOR и правила
+    честных тестов;
+  - `systematic-debugging` — расследование причины до фикса, после 3 неудач —
+    архитектурный вопрос;
+  - `requesting-code-review` — свежий read-only ревьюер, точный контекст, severity и
+    `Declined to judge`;
+  - `code-simplifier` — проход упрощения после зелёных тестов: мёртвый код, early
+    return, дублирование, преждевременные абстракции без изменения поведения;
+  - `security-audit` — OWASP-проверка изменённого кода: auth/initData, инъекции, XSS,
+    секреты/PII, лимиты, test-only роуты, HITL и внешние вызовы;
+  - `test-quality-review` — проверка самих тестов: называемая поломка, отсутствие
+    mock-only/тавтологий/подгонки, edge cases, mutation check;
+  - `pr-diff-reviewer` — финальный read-only проход по `git diff` перед DONE/commit:
+    scope и чужие модули, зависимости, стиль/нейминг, тесты, ADR/доки, git-гигиена;
+  - `architecture-guidelines` — адаптация Fullstack Engineering Guidelines: contract-first
+    через `schemas.py`/`contracts/api.md`/`types.ts`, строгая типизация, реестры вместо
+    длинных ветвлений, типизированные ошибки, тонкие роутеры/компоненты,
+    ports/adapters для интеграций, вертикальные срезы frontend и verification loop;
+  - `verification-before-completion` — свежие доказательства до любых заявлений «готово»;
+  - `stack-standards` — актуальные паттерны FastAPI/Pydantic v2/SQLAlchemy 2/Alembic и
+    React 19/TS/Vite/Playwright, запрет устаревших идиом;
+  - `docs-lookup` — проверка актуальной документации библиотек через Context7 MCP или
+    локальные исходники/типы установленных пакетов.
+- В корневом `opencode.json` подключён MCP-сервер Context7
+  (`https://mcp.context7.com/mcp`). Для повышенных лимитов задайте `CONTEXT7_API_KEY`.
+  Если MCP недоступен воркеру DSH, `docs-lookup` требует fallback на официальные доки и
+  локальные исходники установленной версии.
 - Команды Spec Kit уже лежат в `.opencode/commands/`.
 - Агенты оркестратора лежат в `.opencode/agents/`.
 
 Важно: если обновить глобальный `grill-me` или `asd-ste100`, проектная копия не обновится
 автоматически. Обновляйте обе копии или удалите проектную, если нужна только глобальная.
 
+### 1.1. Внешние источники практик и куда они встроены
+
+| Категория | Источник | Проектный скилл | Где применяется |
+|---|---|---|---|
+| Процесс и TDD | `obra/superpowers`: brainstorming, writing-plans, test-driven-development | `brainstorming`, `writing-plans`, `test-driven-development` | Этапы GRILL → PLAN → IMPLEMENT → FIX_AND_TESTS |
+| Ревью и отладка | `obra/superpowers`: requesting-code-review, systematic-debugging | `requesting-code-review`, `systematic-debugging` | Этапы REVIEW и FIX_AND_TESTS |
+| Подтверждение результата | `obra/superpowers`: verification-before-completion | `verification-before-completion` | Отчёты воркеров, этапы VERIFY и DONE |
+| Стандарты стека | `anthropics/skills`, `skills.sh` | `stack-standards` | Handoff'ы implementer/reviewer/E2E, ревью-линза «чистота и стиль» |
+| Архитектура | Fullstack Engineering & Architecture Guidelines (адаптировано) | `architecture-guidelines` | PLAN, CONTRACTS, IMPLEMENT, REVIEW, SIMPLIFY, DIFF_REVIEW |
+| Упрощение кода | практики refactoring/code-simplifier | `code-simplifier` | Этап SIMPLIFY после зелёных тестов, ревью-линза чистоты |
+| Безопасность | OWASP-style security-audit | `security-audit` | Self-check implementer'а, этап REVIEW, финальный diff-гейт |
+| Качество тестов | test-quality-review | `test-quality-review` | Test-writer, playwright E2E, этап REVIEW, мутационная проверка |
+| Финальный diff | pr-diff-reviewer | `pr-diff-reviewer` | Этап DIFF_REVIEW перед VERIFY/DONE и commit |
+| Документация | Context7 MCP + локальные доки | `docs-lookup` | Перед использованием незнакомого API; отчёт «Docs checked» |
+
+Проектные копии — источник истины для воркеров. Атрибуция и ссылки на оригиналы лежат в
+`.opencode/skills/ATTRIBUTION.md`.
+
 ## 2. Схема флоу
 
 ```mermaid
 flowchart TD
-  A[INTAKE: цель и блокеры] --> B[GRILL: grill-me / grilling]
+  A[INTAKE: цель и блокеры] --> B[BRAINSTORM + GRILL: варианты, решения]
   B --> C[SPEC: speckit.specify + clarify]
-  C --> D[PLAN: speckit.plan + tasks]
+  C --> D[PLAN: writing-plans + speckit.plan/tasks]
   D --> E{Human gate: approve plan?}
   E -->|revise| C
-  E -->|approve| F[Orca implementer worker]
-  F --> G[Independent reviewer worker]
+  E -->|approve| E2[CONTRACTS: schemas.py + contracts/api.md + types.ts]
+  E2 --> F[Orca implementer: TDD RED → GREEN → REFACTOR]
+  F --> F2[docs-lookup перед новым API, stack-standards]
+  F2 --> G[Fresh reviewer: requesting-code-review]
   G --> H{Verdict}
-  H -->|CHANGES_REQUESTED| I[Fix via implementer + test-writer]
+  H -->|CHANGES_REQUESTED| I[Fix: systematic-debugging + failing test first]
   I --> G
   H -->|APPROVE| J[Playwright E2E + regression gate]
-  J --> J2[ADR: решения и ссылки в коде]
-  J2 --> K[scripts/check.sh]
+  J --> J1[code-simplifier: рефакторинг после GREEN]
+  J1 --> J2[ADR: решения и ссылки в коде]
+  J2 --> J3[pr-diff-reviewer: финальный git diff]
+  J3 --> K[scripts/check.sh + verification-before-completion]
   K --> L{Human acceptance}
   L -->|accept| M[DONE]
   L -->|changes| I
@@ -71,14 +124,17 @@ flowchart TD
 | Этап | Кто | Инструмент | Артефакт | Гейт |
 |---|---|---|---|---|
 | 0. INTAKE | Оркестратор | чтение репозитория | формулировка цели, блокеры | нет |
-| 1. GRILL | Оркестратор + пользователь | skill `grilling` или `/grill-me` в новом чате | решения в `specs/<feature>/grill.md` | ответы пользователя |
+| 1. GRILL / BRAINSTORM | Оркестратор + пользователь | skills `brainstorming`, `grilling` или `/grill-me` в новом чате | варианты и решения в `grill.md` | подтверждение дизайна/ответы пользователя |
 | 2. SPEC | Оркестратор | `/speckit.specify`, `/speckit.clarify` | `spec.md`, `plan.md`, `tasks.md` | нет |
-| 3. PLAN | Оркестратор | `/speckit.plan`, `/speckit.tasks`, `speckit.analyze` | обновлённые планы и задачи | **Approve plan** от пользователя |
-| 4. IMPLEMENT | Orca worker `--agent dsh` | `orca orchestration worker-start` | изменения кода + отчёт | проверка evidence |
-| 5. REVIEW | Новый Orca worker, read-only | `.opencode/agents/jobsearch-reviewer.md` | P0/P1/P2 findings | вердикт |
-| 6. FIX + TESTS | Implementer + test-writer / Playwright worker | `orca orchestration send`, `worker-start` | фиксы + регрессионные тесты | все P0/P1 закрыты |
+| 3. PLAN | Оркестратор | `writing-plans`, `architecture-guidelines`, `/speckit.plan`, `/speckit.tasks`, `speckit.analyze` | план с контрактами, TDD-шагами и self-review, задачи | **Approve plan** от пользователя |
+| 3.5. CONTRACTS | Implementer/test-writer worker | `architecture-guidelines` | `schemas.py` + `contracts/api.md` + `types.ts` (или `none — <reason>`), контрактные тесты | контракт синхронен до реализации |
+| 4. IMPLEMENT | Orca worker `--agent dsh` | `orca orchestration worker-start`; skills architecture-guidelines, TDD, stack-standards, docs-lookup | изменения кода + RED/GREEN-отчёт | проверка evidence |
+| 5. REVIEW | Новый Orca worker, read-only | `requesting-code-review`, `architecture-guidelines`, `security-audit`, `test-quality-review` + `.opencode/agents/jobsearch-reviewer.md` | P0/P1/P2, architecture/security/test-quality отчёты, `Declined to judge` | вердикт |
+| 6. FIX + TESTS | Implementer + test-writer / Playwright worker | `systematic-debugging`, `orca orchestration send`, `worker-start` | причина, падающий тест, фикс, регрессионные тесты | все P0/P1 закрыты |
+| 6.2. SIMPLIFY | Implementer (allowed files) | `code-simplifier` | упрощение без изменения поведения; тесты зелёные | рефакторинг не меняет контракт |
 | 6.5. ADR | Оркестратор + implementer | проверка `docs/adr/**` и ссылок в коде | ADR-заметки и `ADR:`-ссылки | на каждую задачу есть ADR или `no new decisions` |
-| 7. VERIFY | Оркестратор | `./scripts/check.sh` | зелёные проверки | **Human acceptance** |
+| 6.8. DIFF_REVIEW | Новый read-only worker | `pr-diff-reviewer` + чек-лист handoff/AGENTS | отчёт PASS/CHANGES_REQUIRED по git diff | только allowed files, нет новых зависимостей/секретов, ADR/тесты есть |
+| 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh` | свежие зелёные проверки | **Human acceptance** |
 | 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | commit/PR только с разрешения |
 
 ## 5. Grill-me
@@ -142,15 +198,40 @@ orca orchestration worker-start \
 
 ## 8. Review → правки → регрессионные тесты
 
-1. Reviewer получает diff и ссылки на `spec.md`, `contracts/api.md`, конституцию.
-2. Findings: `P0` блокер, `P1` обязателен до merge, `P2` follow-up.
-3. P0/P1 уходят implementer'у с точными файлами, строками и ожидаемым поведением.
-4. Для бага тест пишется до фикса: тест должен упасть, затем фикс, затем зелёный прогон.
-5. После существенных правок — повторное ревью свежим воркером.
-6. На этапе `ADR` оркестратор проверяет ADR-заметки и ссылки в коде. Недостающие заметки
+1. Reviewer получает diff, base/head SHAs или список файлов и ссылки на `spec.md`,
+   `plan.md`, `tasks.md`, `contracts/api.md`, конституцию, ADR; историю сессии не получает.
+2. Reviewer — свежий read-only воркер, не диспатчит субагентов и не правит файлы.
+   Проверяет спеку, безопасность через `security-audit`, HITL, тесты через
+   `test-quality-review`, архитектуру через `architecture-guidelines` (контракты,
+   типизация, реестры, ошибки, границы модулей/порты, срезы frontend), чистоту кода
+   через `code-simplifier` и `stack-standards`, ADR-ссылки; отдельно перечисляет
+   `Declined to judge`.
+3. Findings: `P0` блокер, `P1` обязателен до merge, `P2` follow-up.
+4. P0/P1 уходят implementer'у с точными файлами, строками и ожидаемым поведением.
+5. Для бага и любого падающего теста — `systematic-debugging`: воспроизведение,
+   доказательства по слоям, корневая причина `file:line`, падающий тест до фикса, один
+   минимальный фикс, зелёный полный прогон. После 3 неудачных фиксов — вопрос архитектуры.
+6. После существенных правок — повторное ревью свежим воркером.
+7. Когда полный набор зелёный — этап `SIMPLIFY` по `code-simplifier`: мёртвый код,
+   early return, дублирование, реестры вместо длинных ветвлений, преждевременные
+   абстракции, очевидные комментарии/TODO/проглоченные ошибки; поведение не меняется,
+   тесты после каждого шага остаются зелёными.
+8. На этапе `ADR` оркестратор проверяет ADR-заметки и ссылки в коде. Недостающие заметки
    добавляет implementer, а не оркестратор.
-7. Definition of Done: все P0/P1 закрыты, ADR-заметки и ссылки есть, `./scripts/check.sh`
-   зелёный, пользователь принял результат, задачи в `tasks.md` отмечены.
+9. На этапе `DIFF_REVIEW` свежий read-only воркер проходит `pr-diff-reviewer` по
+   `git status`/`git diff`/`git diff --check`: scope и чужие модули, новые зависимости,
+   стиль/нейминг, тесты и RED/GREEN-доказательства, безопасность, ADR/доки, git-гигиена.
+10. Перед любым «готово» и `commit`/`push` — `verification-before-completion`: свежий
+    запуск нужной команды и точный вывод, а не прошлый прогон или отчёт воркера.
+    Verification loop по `architecture-guidelines`: `uv run pytest`,
+    `npm run typecheck`, `npm run build`, `npm run test:e2e`, `./scripts/check.sh`,
+    `git diff --check` (плюс lint/type-гейты, когда появятся в P1-006).
+11. Definition of Done: все P0/P1 закрыты, контракты синхронны
+    (`schemas.py`/`contracts/api.md`/`types.ts`), `architecture-guidelines` соблюдены,
+    RED/GREEN-доказательства есть, `SIMPLIFY` не изменил поведение, `security-audit` и
+    `test-quality-review` без P0/P1, `pr-diff-reviewer` PASS, ADR-заметки и ссылки есть,
+    `./scripts/check.sh` зелёный, пользователь принял результат, задачи в `tasks.md`
+    отмечены.
 
 ## 9. Playwright E2E в пайплайне
 
