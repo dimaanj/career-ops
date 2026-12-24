@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.routing import Match, Mount, get_route_path
+from starlette.types import Scope
 
 from .alerts import AlertNotifier, AlertService
 from .config import Settings, get_settings
@@ -23,15 +25,35 @@ from .routers import (
     events,
     settings as settings_router,
     summary,
+    test_support,
     vacancies,
 )
 from .seed import seed_demo
+from .test_reset import reset_endpoint_enabled
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 ALEMBIC_INI = BACKEND_DIR / "alembic.ini"
 ALEMBIC_SCRIPT_DIR = BACKEND_DIR / "alembic"
 
+# ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+FRONTEND_DIST_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+# ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+API_PREFIX = "/api/v1"
+
 logger = logging.getLogger("app.main")
+
+
+# ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+class _FrontendStaticMount(Mount):
+    """Static frontend mount that never shadows the API namespace."""
+
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        if scope["type"] in ("http", "websocket"):
+            path = get_route_path(scope)
+            if path == API_PREFIX or path.startswith(f"{API_PREFIX}/"):
+                return Match.NONE, {}
+        return super().matches(scope)
 
 
 def _safe_seed(session_factory, engine) -> None:
@@ -90,6 +112,7 @@ def _database_ready(engine) -> tuple[bool, str]:
 # ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 # ADR: docs/adr/0003-002-core-structured-logging.md
 # ADR: docs/adr/0004-002-core-alert-dedupe-delivery.md
+# ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
 def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     configure_logging(app_settings)
@@ -143,7 +166,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return JSONResponse(status_code=200, content={"status": "ready"})
         return JSONResponse(status_code=503, content={"status": "not_ready", "detail": detail})
 
-    prefix = "/api/v1"
+    prefix = API_PREFIX
     app.include_router(summary.router, prefix=prefix)
     app.include_router(vacancies.router, prefix=prefix)
     app.include_router(approvals.router, prefix=prefix)
@@ -151,10 +174,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(events.router, prefix=prefix)
     app.include_router(settings_router.router, prefix=prefix)
     app.include_router(alerts_router.router, prefix=prefix)
+    if reset_endpoint_enabled(app_settings):
+        app.include_router(test_support.router, prefix=prefix)
 
-    dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-    if dist_dir.exists():
-        app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
+    if FRONTEND_DIST_DIR.exists():
+        app.router.routes.append(
+            _FrontendStaticMount(
+                "/",
+                app=StaticFiles(directory=str(FRONTEND_DIST_DIR), html=True),
+                name="frontend",
+            )
+        )
 
     return app
 

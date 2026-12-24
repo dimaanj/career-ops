@@ -34,6 +34,11 @@ rate limiter хранится в памяти процесса и не разд�
 | `CORS_ORIGINS` | Разрешённые origins | localhost:5173 и др. |
 | `SEED_DEMO` | Создать демо-данные при первом старте | `true` |
 | `EXECUTION_MODE` | `simulated` — апрув не отправляет реально | `simulated` |
+| `APP_ENV` | Окружение приложения; при `production` test reset отключён | `development` |
+| `SSE_POLL_SECONDS` | Интервал опроса БД в SSE-потоке, секунд (`> 0`) | `1.0` |
+| `SSE_HEARTBEAT_SECONDS` | Интервал heartbeat `: heartbeat` при простое, секунд (`> 0`) | `15.0` |
+| `E2E_TEST_MODE` | Включить test-only `POST /api/v1/test/reset`; вне E2E — `false` | `false` |
+| `E2E_RESET_TOKEN` | Токен для `X-E2E-Token` на test reset; пусто — reset всегда `403` | пусто |
 | `LOG_FORMAT` | Формат логов: `json` (production) или `text` (dev) | `json` |
 | `LOG_LEVEL` | Уровень логирования | `INFO` |
 | `RATE_LIMIT_DEFAULT` | Лимит запросов/мин на остальные `/api/v1/*` | `120` |
@@ -63,7 +68,11 @@ rate limiter хранится в памяти процесса и не разд�
 - `GET /api/v1/runs`
 - `GET /api/v1/sources`
 - `GET /api/v1/channels`
-- `GET /api/v1/events/stream`
+- `GET /api/v1/events/stream` — SSE: `Last-Event-ID`/`last_event_id`, `stream.connected`,
+  heartbeat; лимит одновременных соединений — `RATE_LIMIT_SSE_CONNECTIONS`
+- `POST /api/v1/test/reset` — test-only сброс БД и лимитов, только при
+  `E2E_TEST_MODE=true` и `APP_ENV != production`, заголовок `X-E2E-Token`
+  (`200 {"status": "reset"}`, `403` неверный/пустой токен, `404` режим выключен)
 - `GET/PUT /api/v1/settings`
 - `GET /api/v1/alerts?active=true` — список алертов (`{"items": [...]}`), `active=true` — только с `ack_at IS NULL`
 - `POST /api/v1/alerts/{id}/ack` — подтвердить алерт; `404`, если алерт не найден
@@ -119,4 +128,5 @@ uv run pytest
 (без `Base.metadata.create_all`).
 
 Покрытие: HMAC/срок/allowlist `initData`, summary, фильтры вакансий, детали,
-approvals, approve/skip/regenerate/edit, идемпотентность, конфликты версий, settings.
+approvals, approve/skip/regenerate/edit, идемпотентность, конфликты версий, settings,
+SSE (`Last-Event-ID`, heartbeat, лимит соединений, disconnect) и test-only reset.

@@ -102,6 +102,11 @@ class DecisionResponse(BaseModel):
     message: str | None = None
 
 
+# ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+class ResetResponse(BaseModel):
+    status: Literal["reset"]
+
+
 class ArtifactEditRequest(BaseModel):
     content: str = Field(min_length=1)
     artifact_version: int | None = Field(default=None, ge=1)

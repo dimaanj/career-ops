@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +21,15 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8000"
     seed_demo: bool = True
     execution_mode: str = "simulated"
+
+    # Application environment, SSE stream contract and test-only reset
+    # ADR: docs/adr/0006-003-backend-core-sse-last-event-id-heartbeat.md
+    # ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+    app_env: str = "development"
+    sse_poll_seconds: float = Field(default=1.0, gt=0)
+    sse_heartbeat_seconds: float = Field(default=15.0, gt=0)
+    e2e_test_mode: bool = False
+    e2e_reset_token: str = ""
 
     # Structured logging
     # ADR: docs/adr/0003-002-core-structured-logging.md

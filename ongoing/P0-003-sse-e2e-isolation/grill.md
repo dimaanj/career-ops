@@ -1,7 +1,7 @@
 # Grilling: 003 — SSE-тесты и изоляция E2E
 
 **Дата:** 2026-12-24
-**Статус:** рекомендуемые решения зафиксированы; ⚠️ пункты требуют подтверждения.
+**Статус:** утверждено пользователем (Approve plan, 2026-12-24); открытых вопросов нет.
 
 ## Раунд 1 — SSE на backend
 
@@ -59,7 +59,20 @@ production; тесты проверяют 404 при выключенном ре
 браузерные unit-тесты компонентов (пока только E2E).
 **Решение:** только SSE-тесты backend + Playwright E2E.
 
-## Открытые вопросы
+## Утверждённые решения (Approve plan, 2026-12-24)
 
-1. ⚠️ Достаточно ли локально `workers: 1` + reset, а параллельность только через CI shards?
-2. ⚠️ Нужно ли ограничение 5 SSE-соединений на пользователя уже сейчас?
+1. Локально `workers: 1` + reset перед каждым тестом; параллельность только через CI shards.
+2. Лимит 5 SSE-соединений на пользователя из 002 сохраняется; покрывается реальным
+   lifecycle-тестом (открыть → занять слот → лимит → 429 → закрыть → слот свободен).
+3. Настройки: `app_env` (default `development`), `sse_poll_seconds=1.0`,
+   `sse_heartbeat_seconds=15.0`, `e2e_test_mode=false`, `e2e_reset_token=""`.
+4. Reset: удаление строк всех таблиц в FK-безопасном порядке, сброс `sqlite_sequence`,
+   очистка rate limiter (`RateLimiter.reset()`), `seed_demo` в одной сессии/транзакции;
+   ответ `{"status": "reset"}`; неверный/пустой `X-E2E-Token` → 403; роут не подключён → 404.
+5. SSE: `Last-Event-ID` header приоритетнее query `last_event_id`; нечисловой ID
+   игнорируется; без ID — старт с текущего максимума; ID больше максимума клампится к
+   максимуму; `stream.connected` несёт `last_event_id`; heartbeat `: heartbeat\n\n`
+   при простое дольше `SSE_HEARTBEAT_SECONDS`; чистый выход при disconnect/cancel;
+   `useEventStream` отправляет `Last-Event-ID` при реконнекте.
+6. CI: jobs `test` (backend pytest + frontend typecheck/build) и `e2e` (matrix shard 1/2,
+   порты 8101/8102, БД `e2e-1.db`/`e2e-2.db`, `--shard=<n>/2`, артефакты по shard).
