@@ -1,0 +1,90 @@
+# career-ops-kz: KZ local parser snippet for portals.yml
+# New portals.yml files are copied from this snippet by scripts/setup-career-ops.sh.
+# Existing portals.yml files receive the block between the markers once and keep
+# all user entries outside the markers.
+# KZ sources: hh.kz, Astana Hub, WorkBench, Telegram-based JSON feed.
+
+title_filter:
+  positive:
+    - typescript
+    - react
+    - next
+    - node
+    - nestjs
+    - fullstack
+    - frontend
+    - backend
+  negative:
+    - word:intern
+    - word:interns
+    - word:internship
+    - стажировка
+    - word:sales
+    - 1c
+    - bitrix
+
+tracked_companies:
+# >>> career-ops-kz
+  - name: "hh.kz (KZ local parser)"
+    careers_url: "https://hh.kz/"
+    scan_method: local_parser
+    parser:
+      command: python3
+      script: local/kz/hh-kz-jobs.py
+      format: jobs-json-v1
+      args: ["--max-pages", "1", "--timeout", "10"]
+      timeout_ms: 60000
+    title_filter: &kz_title_filter
+      positive:
+        - typescript
+        - react
+        - next
+        - node
+        - nestjs
+        - fullstack
+        - frontend
+        - backend
+      negative:
+        - word:intern
+        - word:interns
+        - word:internship
+        - стажировка
+        - word:sales
+        - 1c
+        - bitrix
+    enabled: true
+  - name: "Astana Hub (KZ local parser)"
+    careers_url: "https://astanahub.com/ru/vacancy"
+    scan_method: local_parser
+    parser:
+      command: python3
+      script: local/kz/astana-hub-jobs.py
+      format: jobs-json-v1
+      args: ["--max-pages", "1", "--timeout", "10"]
+      timeout_ms: 60000
+    title_filter: *kz_title_filter
+    enabled: true
+  - name: "WorkBench KZ (local parser)"
+    careers_url: "https://workbench.kz/vacancies/"
+    scan_method: local_parser
+    parser:
+      command: python3
+      script: local/kz/workbench-kz-jobs.py
+      format: jobs-json-v1
+      args: ["--max-pages", "1", "--timeout", "10"]
+      timeout_ms: 60000
+    title_filter: *kz_title_filter
+    enabled: true
+  - name: "Telegram KZ feed (workitkz)"
+    # Disabled by default until the user configures the normalized feed path
+    # (KZ_TELEGRAM_FEED or --input) and sets enabled: true.
+    careers_url: "https://t.me/s/workitkz"
+    scan_method: local_parser
+    parser:
+      command: python3
+      script: local/kz/telegram-kz-feed.py
+      format: jobs-json-v1
+      timeout_ms: 60000
+    title_filter: *kz_title_filter
+    enabled: false
+# <<< career-ops-kz
