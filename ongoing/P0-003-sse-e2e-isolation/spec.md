@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-sse-e2e-isolation`
 **Created**: 2026-12-24
-**Status**: Draft
+**Status**: Approved (plan approved 2026-12-24)
 **Input**: "Покрыть SSE тестами; сделать E2E-тесты изолированными и независимыми от порядка."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -101,3 +101,20 @@
 - SSE остаётся каналом реального времени; WebSocket не требуется.
 - Для параллельного запуска E2E используются отдельные CI-джобы/шарды, а не параллельные воркеры на одном сервере.
 - Test-only reset endpoint не попадает в production-сборку маршрутов (условное подключение).
+
+## Approved decisions (2026-12-24)
+
+- Локально E2E идут с `workers: 1` и reset перед каждым тестом; параллельность только через
+  CI shards.
+- Лимит SSE-соединений 5 на пользователя сохраняется; покрывается реальным lifecycle-тестом.
+- `Settings`: `app_env="development"`, `sse_poll_seconds=1.0`, `sse_heartbeat_seconds=15.0`,
+  `e2e_test_mode=false`, `e2e_reset_token=""`.
+- Reset удаляет строки всех таблиц в FK-безопасном порядке, сбрасывает `sqlite_sequence`,
+  вызывает `rate_limiter.reset()` и `seed_demo` в одной транзакции; ответ `{"status":"reset"}`;
+  неверный/пустой `X-E2E-Token` → 403; роут не подключён → 404.
+- `Last-Event-ID` header приоритетнее query `last_event_id`; нечисловой ID игнорируется; без ID —
+  старт с текущего максимума; ID больше максимума клампится; `stream.connected` несёт
+  `last_event_id`; heartbeat `: heartbeat` при простое; чистый выход при disconnect/cancel;
+  `useEventStream` отправляет `Last-Event-ID` при реконнекте.
+- CI: `test` и `e2e` matrix `shard: [1, 2]` с портами 8101/8102, БД `e2e-1.db`/`e2e-2.db`
+  и артефактами по shard.

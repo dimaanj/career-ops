@@ -2,11 +2,16 @@ import hashlib
 import hmac
 import json
 import os
+import socket
+import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode
 
+import httpx
 import pytest
+import uvicorn
 from alembic import command
 from alembic.config import Config as AlembicConfig
 from fastapi.testclient import TestClient
@@ -143,3 +148,138 @@ def strict_client(strict_app):
 @pytest.fixture
 def auth_headers():
     return {"X-Telegram-Init-Data": make_init_data()}
+
+
+@pytest.fixture
+def live_server():
+    """Run an app on a real uvicorn port so streaming and disconnects use TCP."""
+
+    servers: list[uvicorn.Server] = []
+    threads: list[threading.Thread] = []
+
+    def start(app) -> str:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        config = uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=port,
+            log_level="warning",
+            log_config=None,
+            access_log=False,
+            lifespan="off",
+            timeout_graceful_shutdown=1,
+        )
+        server = uvicorn.Server(config)
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        deadline = time.monotonic() + 5.0
+        while not server.started:
+            if not thread.is_alive():
+                raise RuntimeError("uvicorn server exited before startup")
+            if time.monotonic() >= deadline:
+                raise RuntimeError("uvicorn server did not start in time")
+            time.sleep(0.01)
+        servers.append(server)
+        threads.append(thread)
+        return f"http://127.0.0.1:{port}"
+
+    yield start
+
+    for server in servers:
+        server.should_exit = True
+    for thread in threads:
+        thread.join(timeout=5.0)
+
+
+@dataclass
+class SSEFrame:
+    id: str | None = None
+    event: str | None = None
+    data: str = ""
+    comments: tuple[str, ...] = ()
+
+    def json_data(self) -> dict:
+        return json.loads(self.data)
+
+    @property
+    def is_heartbeat(self) -> bool:
+        return self.event is None and "heartbeat" in self.comments
+
+
+def iter_sse_frames(response: httpx.Response):
+    """Parse text/event-stream lines from a live HTTP response into frames."""
+
+    frame_id: str | None = None
+    event_name: str | None = None
+    data_lines: list[str] = []
+    comments: list[str] = []
+
+    def flush() -> SSEFrame | None:
+        if frame_id is None and event_name is None and not data_lines and not comments:
+            return None
+        return SSEFrame(
+            id=frame_id,
+            event=event_name,
+            data="\n".join(data_lines),
+            comments=tuple(comments),
+        )
+
+    try:
+        for line in response.iter_lines():
+            if line == "":
+                frame = flush()
+                if frame is not None:
+                    yield frame
+                frame_id = None
+                event_name = None
+                data_lines = []
+                comments = []
+                continue
+            if line.startswith(":"):
+                comments.append(line[1:].strip())
+                continue
+            name, separator, value = line.partition(":")
+            if not separator:
+                continue
+            if value.startswith(" "):
+                value = value[1:]
+            if name == "id":
+                frame_id = value
+            elif name == "event":
+                event_name = value
+            elif name == "data":
+                data_lines.append(value)
+    except httpx.ReadTimeout:
+        return
+
+
+def read_connected_frame(frames) -> dict:
+    try:
+        frame = next(frames)
+    except StopIteration as exc:
+        raise AssertionError("SSE stream closed before stream.connected") from exc
+    assert frame.event == "stream.connected", frame
+    payload = frame.json_data()
+    assert isinstance(payload.get("last_event_id"), int), payload
+    return payload
+
+
+def wait_for_sse_event(
+    frames,
+    event_type: str,
+    *,
+    timeout: float = 2.0,
+) -> tuple[SSEFrame, list[SSEFrame]]:
+    deadline = time.monotonic() + timeout
+    seen: list[SSEFrame] = []
+    for frame in frames:
+        seen.append(frame)
+        if frame.event == event_type:
+            return frame, seen
+        if time.monotonic() >= deadline:
+            break
+    raise AssertionError(
+        f"SSE event {event_type!r} not received within {timeout}s; frames={seen!r}"
+    )

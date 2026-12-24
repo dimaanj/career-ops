@@ -1,6 +1,4 @@
-import { expect, test } from '@playwright/test'
-
-test.describe.configure({ mode: 'serial' })
+import { expect, test } from './fixtures'
 
 test('dashboard shows summary and navigation', async ({ page }) => {
   await page.goto('/')

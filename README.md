@@ -17,7 +17,7 @@
 │   ├── P1-006-production-quality/
 │   ├── P1-007-career-ops-profile-kz/
 │   └── user-actions/              # P0/P1/P2-действия пользователя
-├── .github/workflows/ci.yml       # GitHub Actions: pytest + typecheck + build + Playwright
+├── .github/workflows/ci.yml       # GitHub Actions: test (pytest + typecheck + build) + E2E shards 1/2
 ├── .specify/                      # Spec Kit шаблоны, скрипты, конституция
 ├── .opencode/commands/            # /speckit.* команды для OpenCode
 ├── .opencode/skills/              # grill-me, grilling, brainstorming, writing-plans, TDD, debugging, review, verification, stack-standards, architecture-guidelines, docs-lookup, code-simplifier, security-audit, test-quality-review, pr-diff-reviewer
@@ -103,6 +103,40 @@ opencode
 ./scripts/check.sh
 ```
 
+## E2E-тесты (Playwright)
+
+Playwright поднимает отдельный backend и изолированную БД (`frontend/playwright.config.ts`):
+
+| Переменная | Назначение | По умолчанию |
+|---|---|---|
+| `E2E_PORT` | Порт backend для E2E-прогона | `8001` |
+| `E2E_DB` | Файл SQLite для E2E (относительно `backend/`) | `./data/e2e.db` |
+| `E2E_RESET_TOKEN` | Токен заголовка `X-E2E-Token` для reset (только E2E) | `e2e-reset-token` |
+
+- `webServer` удаляет выбранную БД (+`-wal`/`-shm`), применяет `alembic upgrade head` и
+  запускает uvicorn с `DEV_MODE=true`, `APP_ENV=development`, `E2E_TEST_MODE=true`,
+  `E2E_RESET_TOKEN`, `SEED_DEMO=true`, `DATABASE_URL=sqlite:///<E2E_DB>`.
+- Auto-фикстура `resetDb` в `frontend/e2e/fixtures.ts` вызывает
+  `POST /api/v1/test/reset` перед каждым тестом и ожидает `200`, поэтому тесты не
+  зависят от порядка (`workers: 1`); допустим запуск одного теста из середины или
+  набора в обратном порядке.
+- Тесты: `miniapp.spec.ts` (обзор, вакансии, апрув с правкой, агент),
+  `sse-live.spec.ts` (live-обновление счётчика по SSE ≤5 с без reload и заголовок
+  `Last-Event-ID` при реконнекте), `polling-fallback.spec.ts` (обновление ≤15 с по
+  polling при заблокированном SSE).
+- Запуск: `cd frontend && npm run test:e2e` (сборка + Chromium, viewport 390×844).
+  Свои порт/БД: `E2E_PORT=8101 E2E_DB=./data/e2e-1.db npm run test:e2e`.
+- CI (`.github/workflows/ci.yml`): job `test` (backend pytest, frontend typecheck/build)
+  и job `e2e` с matrix `shard` 1/2 — `E2E_PORT` `8101`/`8102`, `E2E_DB`
+  `./data/e2e-1.db`/`./data/e2e-2.db`, `npx playwright test --shard=<n>/2`, артефакты
+  по shard.
+
+Backend-настройки SSE и test-only reset (`APP_ENV=development`, `SSE_POLL_SECONDS=1.0`,
+`SSE_HEARTBEAT_SECONDS=15.0`, `E2E_TEST_MODE=false`, `E2E_RESET_TOKEN=`) и контракт
+эндпоинтов описаны в [`backend/README.md`](backend/README.md),
+[`backend/.env.example`](backend/.env.example) и
+[`specs/001-telegram-mini-app/contracts/api.md`](specs/001-telegram-mini-app/contracts/api.md).
+
 ## Оркестрация
 
 Флоу описан в `ORCHESTRATION.md`. Агенты лежат в `.opencode/agents/`. Кратко:
@@ -115,8 +149,12 @@ opencode
 - API: summary, vacancies, vacancy detail, events, approvals, decisions, artifact edit,
   runs, sources, channels, settings, SSE.
 - Идемпотентные решения, аудит событий, конфликт версий `409`.
-- Frontend: 4 вкладки, экран апрува с редактированием, SSE + polling fallback.
-- Тесты backend: auth, API, переходы статусов, идемпотентность.
+- Frontend: 4 вкладки, экран апрува с редактированием, SSE с `Last-Event-ID` при
+  реконнекте + polling fallback.
+- Тесты backend: auth, API, переходы статусов, идемпотентность, SSE (`Last-Event-ID`,
+  heartbeat, лимит соединений), test-only reset.
+- E2E (Playwright): изолированная БД на прогон, reset перед каждым тестом, live SSE,
+  polling fallback и reconnect-заголовок.
 
 ## Следующие шаги
 

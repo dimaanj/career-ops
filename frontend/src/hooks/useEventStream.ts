@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getInitData } from '../telegram'
 
+// ADR: docs/adr/0009-003-frontend-e2e-sse-reconnect-last-event-id.md
 export function useEventStream(onEvent: () => void): boolean {
   const [connected, setConnected] = useState(false)
   const onEventRef = useRef(onEvent)
@@ -32,6 +33,7 @@ export function useEventStream(onEvent: () => void): boolean {
       const headers: Record<string, string> = { Accept: 'text/event-stream' }
       const initData = getInitData()
       if (initData) headers['X-Telegram-Init-Data'] = initData
+      if (lastEventId > 0) headers['Last-Event-ID'] = String(lastEventId)
       try {
         const response = await fetch('/api/v1/events/stream', {
           headers,
