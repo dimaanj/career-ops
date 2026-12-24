@@ -14,7 +14,9 @@
 | `.opencode/agents/jobsearch-*.md` | Роли: orchestrator, implementer, reviewer, test-writer, Playwright E2E |
 | `.opencode/skills/` | Проектные скиллы: `grill-me`, `grilling`, `brainstorming`, `writing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `verification-before-completion`, `stack-standards`, `architecture-guidelines`, `docs-lookup`, `code-simplifier`, `security-audit`, `test-quality-review`, `pr-diff-reviewer`, `asd-ste100`, `orchestration` |
 | `.opencode/commands/speckit.*.md` | Команды Spec Kit |
-| `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера (TDD, skills, docs, ADR, evidence) |
+| `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера (ветка/worktree, TDD, skills, docs, ADR, evidence) |
+| `orchestration/PARALLEL_SPECS.md` | Правила параллельных спек: worktree, пересечения файлов, merge queue |
+| `orchestration/PR_TEMPLATE.md` | Шаблон тела PR для доставки спеки |
 | `opencode.json` | Проектный MCP Context7 для актуальной документации библиотек |
 | `docs/adr/README.md`, `TEMPLATE.md` | Правила и шаблон ADR-заметок по решениям |
 | `ORCHESTRATION.md` | Подробное описание флоу и ролей |
@@ -71,6 +73,29 @@ opencode            # запустить OpenCode в папке проекта
 6. Проверит ADR-заметки и ссылки `ADR:` в коде. Если заметок нет, отправит follow-up
    implementer'у.
 7. Запустит `./scripts/check.sh` и покажет итог.
+8. После вашего апрува создаст PR по шаблону `orchestration/PR_TEMPLATE.md`; merge —
+   автоматически после зелёного merge gate, без отдельного подтверждения.
+
+### Параллельный запуск нескольких спек
+
+Пример промпта:
+
+```text
+Работай как jobsearch-orchestrator и запусти параллельно планирование спек
+ongoing/P0-004-telegram-real-auth-tunnel, ongoing/P1-006-production-quality,
+ongoing/P1-007-career-ops-profile-kz.
+
+Проверь пересечения файлов и зависимости. Для каждой спеки создай отдельный
+git worktree и ветку, веди свой PR. Покажи план волн и merge order.
+Код не пиши — делегируй Orca-воркерам (--agent dsh).
+Коммит, push и PR — только после моего отдельного подтверждения; merge — без
+отдельного апрува после зелёного merge gate.
+```
+
+Правила параллельности, hotspots и merge queue: `orchestration/PARALLEL_SPECS.md`.
+Оркестратор не запускает параллельно спеки, которые меняют одни и те же файлы
+(`config.py`, `main.py`, `schemas.py`, `types.ts`, CI, `scripts/check.sh`, README,
+`docs/adr/README.md`, миграции) или зависят друг от друга.
 
 ## 4. Как гриллить
 
@@ -152,6 +177,7 @@ Grilling нужен, когда идея или решение ещё размы
 | GRILL / BRAINSTORM | Показывает варианты подхода и задаёт вопросы раундами | Отвечаете по пунктам или «принимаю рекомендации» |
 | SPEC | Обновляет `spec.md` | «Обнови spec.md и покажи diff» |
 | PLAN | Показывает план, контракты, модули/срезы и воркеров по `architecture-guidelines` | «Approve plan» или «Revise: ...» |
+| BRANCH | Создаёт/проверяет ветку и worktree, считает пересечения файлов, base и merge order | «Покажи план волн и PR» |
 | CONTRACTS | Синхронизирует `schemas.py` / `contracts/api.md` / `types.ts` до реализации | «Покажи контракты» |
 | IMPLEMENT | Запускает Orca-воркеров (TDD + архитектурные границы) | Ничего; можно смотреть `worker-list` |
 | REVIEW | Новый read-only воркер | «Покажи findings» |
@@ -161,6 +187,7 @@ Grilling нужен, когда идея или решение ещё размы
 | DIFF_REVIEW | Финальный read-only `git diff` по `pr-diff-reviewer` | «Покажи отчёт по diff и scope» |
 | VERIFY | `./scripts/check.sh` | «Покажи итог проверок и diff» |
 | DONE | Отчёт | «Закоммить с сообщением ...» (только после вашего «да») |
+| PR | Коммит, push ветки, PR по шаблону, merge queue; merge после зелёного гейта | «Открой PR» (merge — автоматически после зелёного merge gate) |
 
 ### Апрув плана
 
@@ -206,6 +233,15 @@ Revise plan: не трогай frontend, сначала только backend и 
 Не коммить, пока я не подтвержу.
 ```
 
+### PR и merge
+
+```text
+Результат принят. Открой PR для ветки <branch> в main по шаблону
+orchestration/PR_TEMPLATE.md: приложи spec/FR/SC, contracts, checks, ADR,
+dependencies и merge order. После зелёного merge gate замержи PR без отдельного
+подтверждения.
+```
+
 ## 7. Ручное управление Orca (если нужно)
 
 Оркестратор делает это сам, но команды полезно знать:
@@ -217,6 +253,15 @@ orca orchestration worker-start \
   --environment local \
   --spec-file orchestration/tasks/<task-id>.md \
   --worktree current \
+  --agent dsh \
+  --task-title "Implement <task-id>" \
+  --json
+
+# параллельная спека в отдельном worktree/ветке
+orca orchestration worker-start \
+  --environment local \
+  --spec-file orchestration/tasks/<feature>-<task>.md \
+  --worktree new-child --name <feature-id> \
   --agent dsh \
   --task-title "Implement <task-id>" \
   --json

@@ -48,9 +48,19 @@ keep human approval gates explicit.
 - Use Orca orchestration for workers. Before the first Orca command run
   `orca skills get orchestration` and follow that guide. Use `--agent dsh` (DeepSeek Harness)
   for workers unless the user explicitly names another agent.
-- Start workers with `--environment local --worktree current` while this workspace is a
-  folder project. If the user creates git worktrees later, use `--worktree new-child`.
-- Never commit, push, merge, or create a PR without explicit user approval.
+- One spec / feature = one branch + one git worktree + one PR (or an explicitly planned stack
+  of PRs). Single-spec work may use `--environment local --worktree current`; parallel specs
+  MUST use isolated worktrees (`--worktree new-child --name <feature>` or an existing spec
+  worktree) and never write in another spec's worktree.
+- Before starting parallel specs, check file overlap and dependencies. Two specs MUST NOT run
+  code workers in parallel if they edit the same shared files (for example
+  `backend/app/config.py`, `backend/app/main.py`, `backend/app/models.py`,
+  `backend/app/schemas.py`, `frontend/src/types.ts`, `.github/workflows/ci.yml`,
+  `scripts/check.sh`, `README.md`, `docs/adr/README.md`, migrations). Plan them in waves or
+  stack the dependent PR on the parent branch.
+- Never commit, push, or create a PR without explicit user approval. The user may approve
+  PR creation per spec or per wave; once a PR is open and the merge gate is green, merge it
+  without a separate approval.
 - Never invent facts for CVs, letters, contacts, or statuses. Those are product invariants.
 - Keep the workspace consistent with `specs/001-telegram-mini-app/` and `ORCHESTRATION.md`.
 
@@ -58,7 +68,7 @@ keep human approval gates explicit.
 
 Track and print one marker per stage:
 
-`INTAKE → GRILL → SPEC → PLAN → CONTRACTS → IMPLEMENT → REVIEW → FIX_AND_TESTS → SIMPLIFY → ADR → DIFF_REVIEW → VERIFY → DONE`
+`INTAKE → GRILL → SPEC → PLAN → BRANCH → CONTRACTS → IMPLEMENT → REVIEW → FIX_AND_TESTS → SIMPLIFY → ADR → DIFF_REVIEW → VERIFY → DONE → PR`
 
 ### Stage 0 — INTAKE
 
@@ -123,6 +133,26 @@ Track and print one marker per stage:
    - ADR expectations: which decisions likely need ADR notes;
    - open questions, if any.
 4. Print **Approve plan / Revise plan** and wait. Do not start workers before approval.
+
+### Stage 3.4 — BRANCH / WORKTREE (parallel specs and PR isolation)
+
+1. After plan approval, create or verify an isolated git worktree and branch for the spec
+   before any code worker starts:
+   - use the `Feature Branch` from `spec.md` or `spec/<feature-id>` as the branch name;
+   - base branch is `main` unless this spec is intentionally stacked: then base is the
+     parent spec branch and record `Depends on: <parent PR>`.
+2. For concurrent specs, build a parallelism matrix first:
+   - list each spec's owned files and shared-file hotspots from `plan.md`/`tasks.md`;
+   - assign each spec a separate worktree (`--worktree new-child --name <short-name>` or an
+     existing spec worktree);
+   - start in parallel only specs with disjoint file ownership and no dependency edge;
+   - reserve an ADR number range per spec (e.g. next free `NNNN`..`NNNN+k`) or renumber on
+     rebase before PR merge to avoid `docs/adr/` collisions;
+   - never run two code workers on the same spec/files or in the same worktree.
+3. Record the delivery metadata in the handoffs and in
+   `orchestration/tasks/<feature>-pr.md` (or a status note): branch, base, worktree,
+   dependent/blocked specs, PR title, merge order.
+4. Print `[STATE: BRANCH] ✓ feature=<id> branch=<branch> base=<base> worktree=<name>`.
 
 ### Stage 3.5 — CONTRACTS (contract-first)
 
@@ -278,6 +308,43 @@ This runs backend `pytest`, frontend `typecheck`, production build, and Playwrig
 Print `[STATE: DONE] ✓ feature=<id> tasks=<n> review=<verdict> checks=<green|red> adr=<m>`.
 If anything remains, list it with a concrete next step.
 
+### Stage 8.5 — PR and merge (PR only after explicit user approval)
+
+1. Only after the user accepts the result and explicitly authorizes commit/push/PR:
+   - verify branch and worktree belong to this spec; make sure no other spec files are in
+     the diff (`git diff --stat`, `git diff --check`);
+   - commit with the user-approved message, push the spec branch, open PR with
+     `orchestration/PR_TEMPLATE.md`; base is `main` or the parent spec branch for a stack;
+   - include spec link (`ongoing/<spec>/`), contracts changed, checks run, ADR list,
+     dependencies/merge order, residual risks and `Closes`/parent links when applicable;
+   - merge is allowed without a separate approval once the merge gate is green: fresh
+     `./scripts/check.sh` + `git diff --check` on the current PR head, all P0/P1 closed,
+     contracts synced; after merge delete the merged branch only if it has no unmerged work.
+2. For parallel specs maintain a merge queue in dependency order. After an upstream PR
+   merges, have an implementer worker rebase/merge `main` into the dependent spec branch,
+   resolve conflicts only in allowed files, re-run `./scripts/check.sh` and `git diff --check`,
+   and refresh the PR evidence if the diff changed materially.
+3. Conflict resolution is delegated to the spec's implementer worker (or a dedicated
+   conflict worker); the orchestrator never edits application code.
+4. Print `[STATE: PR] ✓ feature=<id> branch=<branch> base=<base> pr=<url|pending>`.
+
+## Parallel specs and PR rules
+
+- Independent specs may run in parallel only in separate worktrees with disjoint file
+  ownership; dependent or overlapping specs run in waves.
+- Shared hotspots require sequencing or an explicit stacked PR plan: `backend/app/config.py`,
+  `backend/app/main.py`, `backend/app/models.py`, `backend/app/schemas.py`,
+  `frontend/src/types.ts`, `.github/workflows/ci.yml`, `scripts/check.sh`, `README.md`,
+  `docs/adr/README.md`, `backend/alembic/versions/**`, `backend/pyproject.toml`,
+  `frontend/package.json`.
+- Every PR must state its base branch and dependencies. A stacked PR is not merged until
+  its parent is merged and the child branch is rebased/updated with fresh green checks.
+- PRs that touch shared contracts (`schemas.py`/`contracts/api.md`/`types.ts`) update the
+  contract first and note it in the PR body.
+- The merge gate is a fresh green `./scripts/check.sh` + `git diff --check` on the current PR
+  head, all P0/P1 closed, and contracts synced; merge does not require a separate user
+  approval. The orchestrator reports the final merge order, merged SHA and P2 follow-ups.
+
 ## Worker handoff rules
 
 - One worker per independent workstream. Do not start a second worker on the same files.
@@ -286,6 +353,8 @@ If anything remains, list it with a concrete next step.
   lookup if needed, quality passes (`code-simplifier`, `security-audit`,
   `test-quality-review`, `pr-diff-reviewer`), and ADR expectations. Allow `docs/adr/**`
   only for workers that may create or update decision notes.
+- Each handoff MUST name the spec branch/worktree/base, PR base/stack dependency, and the
+  files owned by other specs that this worker must not edit.
 - Default forbidden: editing `career-ops/`, `.specify/`, `.opencode/**`, secrets, and
   external sends.
 - Reviewer and test-writer workers are independent fresh workers.

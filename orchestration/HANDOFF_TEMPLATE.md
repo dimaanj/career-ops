@@ -37,6 +37,15 @@ Read `.opencode/agents/<role>.md` and follow it.
 ## Context
 <current state, relevant files, existing behavior, known constraints>
 
+## Workspace / branch / PR
+- Spec / feature: `<feature-id>`
+- Worktree: `<worktree name or current>` (never edit another spec's worktree)
+- Branch: `<feature-branch>` | Base: `<main or parent spec branch>`
+- PR base / stack dependency: `<main or parent PR / none>`
+- Other specs' owned files to avoid: `<paths or none>`
+- PR body template: `orchestration/PR_TEMPLATE.md` (prepared by orchestrator after approval;
+  workers do not commit/push/open PRs)
+
 ## Allowed files
 - `<path>` — <why>
 - `<path>` — <why>
@@ -113,6 +122,7 @@ regression test first, one minimal fix, then green.
   `GREEN — <command> — <passed count>`.
 - Root cause with `file:line` for bugs.
 - List of changed files with one-line reasons.
+- Branch/worktree and base verified; no files outside this spec's ownership touched.
 - Refactor pass summary and proof tests stayed green.
 - `security-audit` areas checked; `test-quality-review` verdict + mutation check (when
   tests changed); `pr-diff-reviewer` verdict/checklist.

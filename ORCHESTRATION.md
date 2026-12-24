@@ -90,7 +90,8 @@ flowchart TD
   C --> D[PLAN: writing-plans + speckit.plan/tasks]
   D --> E{Human gate: approve plan?}
   E -->|revise| C
-  E -->|approve| E2[CONTRACTS: schemas.py + contracts/api.md + types.ts]
+  E -->|approve| E1[BRANCH: worktree + branch + PR base/dependencies]
+  E1 --> E2[CONTRACTS: schemas.py + contracts/api.md + types.ts]
   E2 --> F[Orca implementer: TDD RED → GREEN → REFACTOR]
   F --> F2[docs-lookup перед новым API, stack-standards]
   F2 --> G[Fresh reviewer: requesting-code-review]
@@ -105,6 +106,9 @@ flowchart TD
   K --> L{Human acceptance}
   L -->|accept| M[DONE]
   L -->|changes| I
+  M --> M2{PR approved?}
+  M2 -->|yes| M3[PR: commit + push + PR + merge queue]
+  M2 -->|no| M4[wait / keep local branch]
 ```
 
 ## 3. Роли агентов
@@ -127,6 +131,7 @@ flowchart TD
 | 1. GRILL / BRAINSTORM | Оркестратор + пользователь | skills `brainstorming`, `grilling` или `/grill-me` в новом чате | варианты и решения в `grill.md` | подтверждение дизайна/ответы пользователя |
 | 2. SPEC | Оркестратор | `/speckit.specify`, `/speckit.clarify` | `spec.md`, `plan.md`, `tasks.md` | нет |
 | 3. PLAN | Оркестратор | `writing-plans`, `architecture-guidelines`, `/speckit.plan`, `/speckit.tasks`, `speckit.analyze` | план с контрактами, TDD-шагами и self-review, задачи | **Approve plan** от пользователя |
+| 3.4. BRANCH | Оркестратор | git worktree/branch, анализ пересечений файлов и зависимостей | ветка/worktree/base, матрица параллельности, PR stack и merge order | у каждой спеки свой worktree; пересечения файлов не идут параллельно |
 | 3.5. CONTRACTS | Implementer/test-writer worker | `architecture-guidelines` | `schemas.py` + `contracts/api.md` + `types.ts` (или `none — <reason>`), контрактные тесты | контракт синхронен до реализации |
 | 4. IMPLEMENT | Orca worker `--agent dsh` | `orca orchestration worker-start`; skills architecture-guidelines, TDD, stack-standards, docs-lookup | изменения кода + RED/GREEN-отчёт | проверка evidence |
 | 5. REVIEW | Новый Orca worker, read-only | `requesting-code-review`, `architecture-guidelines`, `security-audit`, `test-quality-review` + `.opencode/agents/jobsearch-reviewer.md` | P0/P1/P2, architecture/security/test-quality отчёты, `Declined to judge` | вердикт |
@@ -135,7 +140,8 @@ flowchart TD
 | 6.5. ADR | Оркестратор + implementer | проверка `docs/adr/**` и ссылок в коде | ADR-заметки и `ADR:`-ссылки | на каждую задачу есть ADR или `no new decisions` |
 | 6.8. DIFF_REVIEW | Новый read-only worker | `pr-diff-reviewer` + чек-лист handoff/AGENTS | отчёт PASS/CHANGES_REQUIRED по git diff | только allowed files, нет новых зависимостей/секретов, ADR/тесты есть |
 | 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh` | свежие зелёные проверки | **Human acceptance** |
-| 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | commit/PR только с разрешения |
+| 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | локальный результат принят пользователем |
+| 8.5. PR | Оркестратор + воркеры | `gh pr create`, `orchestration/PR_TEMPLATE.md`, `orchestration/PARALLEL_SPECS.md` | PR по спеке/stack, checks, ADR, merge order; PR URL и merge SHA | **Human approval** на commit/push/PR; merge — без отдельного апрува после зелёного merge gate |
 
 ## 5. Grill-me
 
@@ -173,7 +179,7 @@ Grill нужен до спецификации, когда идея ещё ра�
 orca skills get orchestration
 ```
 
-Запуск воркера (текущий workspace — папка, не git-репозиторий):
+Запуск воркера для одной спеки в текущем workspace:
 
 ```bash
 orca orchestration worker-start \
@@ -185,16 +191,34 @@ orca orchestration worker-start \
   --json
 ```
 
+Для параллельной спеки — отдельный worktree и ветка:
+
+```bash
+orca orchestration worker-start \
+  --environment local \
+  --spec-file orchestration/tasks/<feature>-<task>.md \
+  --worktree new-child --name <feature-id> \
+  --agent dsh \
+  --task-title "Implement <task-id>: <short title>" \
+  --json
+```
+
 Правила:
 
 - `--agent dsh` используется для воркеров, потому что выбрана модель DeepSeek.
 - Handoff-файл создаётся по шаблону `orchestration/HANDOFF_TEMPLATE.md`.
+- Одна спека = отдельная ветка/worktree/PR. Параллельные спеки не пишут в один worktree.
+- Перед параллельным запуском проверяется пересечение файлов и зависимостей; общие hotspots
+  (`config.py`, `main.py`, `schemas.py`, `types.ts`, CI, `scripts/check.sh`, `README.md`,
+  `docs/adr/README.md`, миграции, `pyproject.toml`, `package.json`) требуют волны или
+  stacked PR.
 - После запуска воркеров оркестратор завершает ход. Orca сам разбудит по сообщению.
 - Чтение результата: `orca orchestration worker-read --dispatch <dispatch_id>`.
 - Правки и ответы: `orca orchestration send --to dispatch:<dispatch_id> --subject '<title>' --body '<message>'`.
 - Независимое ревью и тесты — всегда новые воркеры, не тот же implementer.
 - При падении `worker-start` следовать recovery из гайда Orca, не повторять вслепую.
-- В git-проекте с ветками можно перейти на `--worktree new-child --name <name>`.
+- Коммит/push/PR — только после явного подтверждения пользователя. Merge открытого PR
+  выполняется без отдельного апрува, если merge gate зелёный.
 
 ## 8. Review → правки → регрессионные тесты
 
@@ -232,6 +256,27 @@ orca orchestration worker-start \
     `test-quality-review` без P0/P1, `pr-diff-reviewer` PASS, ADR-заметки и ссылки есть,
     `./scripts/check.sh` зелёный, пользователь принял результат, задачи в `tasks.md`
     отмечены.
+
+## 8.1. Параллельные спеки, worktree и PR
+
+Полный чек-лист: [`orchestration/PARALLEL_SPECS.md`](orchestration/PARALLEL_SPECS.md),
+шаблон PR: [`orchestration/PR_TEMPLATE.md`](orchestration/PR_TEMPLATE.md).
+
+- Одна спека = отдельная ветка (`Feature Branch` из `spec.md` или `spec/<feature-id>`),
+  отдельный git worktree и один PR; разбиение спеки на несколько PR оформляется как
+  stack с явной базой (`base = parent branch`).
+- Параллельно запускаются только спеки с непересекающимися owned files и без зависимости
+  друг от друга. Пересекающиеся hotspots и зависимости идут волнами.
+- Перед стартом оркестратор фиксирует в handoff ветку, worktree, base, PR base, другие
+  owned files, диапазон ADR-номеров. Воркер не выходит за свой worktree и allowed files.
+- После `DONE` и явного апрува пользователя оркестратор коммитит, пушит ветку и открывает
+  PR по шаблону (summary, spec, FR/SC, contracts, checks, ADR, risks, merge order).
+- Merge queue: PR мержатся автоматически в порядке зависимостей без отдельного апрува,
+  если merge gate зелёный (свежие `./scripts/check.sh` и `git diff --check` на head PR,
+  P0/P1 закрыты, контракты синхронизированы). После merge родителя дочерняя ветка
+  rebase/update, конфликты решает implementer-воркер в allowed files, затем свежие проверки.
+- `pr-diff-reviewer`/CI на актуальном head PR — финальный гейт перед merge;
+  непройденные P0/P1 блокируют merge, P2 уходят в follow-up.
 
 ## 9. Playwright E2E в пайплайне
 
@@ -292,8 +337,9 @@ ADR (Architecture Decision Record) фиксирует одно значимое 
 
 Приоритет `P0` — без этого нельзя считать процесс и продукт готовыми к реальной работе.
 
-1. **Git-репозиторий добавлен** (`main`, первый коммит). Остаётся настроить remote,
-   стратегию веток/PR и подключить ветки к Orca worktree `new-child`.
+1. **Git-репозиторий и remote настроены** (`main`, GitHub). Стратегия веток/worktree/PR
+   описана в разделе 8.1; оркестратор ведёт параллельные спеки в отдельных worktree и
+   готовит mergeable PR после подтверждения пользователя.
 2. **GitHub Actions добавлен** (`.github/workflows/ci.yml`): backend pytest, frontend
    typecheck/build/Playwright, артефакты падений. Остаётся push в GitHub и расширение
    гейтов из `ongoing/P1-006-production-quality/` (ruff/mypy/coverage/ESLint/audit).
@@ -343,4 +389,7 @@ opencode
 2. Опишите задачу.
 3. Пройдите `GRILL` → `SPEC` → `PLAN`.
 4. Подтвердите план.
-5. Оркестратор запустит Orca-воркеров и проведёт `REVIEW → FIX_AND_TESTS → ADR → VERIFY`.
+5. Оркестратор создаст/проверит ветку и worktree, запустит Orca-воркеров и проведёт
+   `REVIEW → FIX_AND_TESTS → SIMPLIFY → ADR → DIFF_REVIEW → VERIFY`.
+6. После приёмки и отдельного апрува оркестратор откроет PR по шаблону; merge идёт
+   автоматически после зелёного merge gate, затем merge queue для параллельных спек.
