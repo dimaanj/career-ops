@@ -1,6 +1,6 @@
 # Tasks: 002 — Alembic, rate limiting, логи, алерты
 
-**Input**: `specs/002-db-observability/`
+**Input**: `ongoing/P0-002-db-observability/`
 
 ## Phase 1 — Alembic
 

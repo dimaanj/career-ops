@@ -1,6 +1,6 @@
 # Tasks: 003 — SSE-тесты и изоляция E2E
 
-**Input**: `specs/003-sse-e2e-isolation/`
+**Input**: `ongoing/P0-003-sse-e2e-isolation/`
 
 ## Phase 1 — SSE backend
 

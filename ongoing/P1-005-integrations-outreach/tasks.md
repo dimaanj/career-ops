@@ -1,6 +1,6 @@
 # Tasks: 005 — Интеграции
 
-**Input**: `specs/005-integrations-outreach/`
+**Input**: `ongoing/P1-005-integrations-outreach/`
 
 ## Phase 1 — Каркас
 

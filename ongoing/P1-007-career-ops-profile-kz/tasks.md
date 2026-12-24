@@ -1,6 +1,6 @@
 # Tasks: 007 — career-ops профиль и KZ-адаптеры
 
-**Input**: `specs/007-career-ops-profile-kz/`
+**Input**: `ongoing/P1-007-career-ops-profile-kz/`
 
 ## Phase 1 — Шаблоны и setup
 

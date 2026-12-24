@@ -1,6 +1,6 @@
 # Tasks: 006 — Production, бэкапы, lint/coverage
 
-**Input**: `specs/006-production-quality/`
+**Input**: `ongoing/P1-006-production-quality/`
 
 ## Phase 1 — Backend quality gates
 

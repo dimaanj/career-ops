@@ -1,6 +1,6 @@
 # Tasks: 004 — Telegram-бот, HTTPS-туннель, auth
 
-**Input**: `specs/004-telegram-real-auth-tunnel/`
+**Input**: `ongoing/P0-004-telegram-real-auth-tunnel/`
 
 ## Phase 1 — Строгий режим и auth
 

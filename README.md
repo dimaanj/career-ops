@@ -8,7 +8,15 @@
 ```text
 .
 ├── specs/001-telegram-mini-app/   # Spec Kit артефакты MVP (spec, plan, tasks, contracts)
-├── specs/002..007-*/              # Детальные спеки с grilling: интеграции, Telegram, Alembic, prod, SSE, career-ops
+├── ongoing/                       # Спеки 002–007 с приоритетами P0/P1/P2 + user-actions
+│   ├── README.md                  # Доска приоритетов: что делает агент, что делать вам
+│   ├── P0-002-db-observability/   # Alembic, rate limiting, логи, алерты
+│   ├── P0-003-sse-e2e-isolation/  # SSE-тесты, reset, CI shards
+│   ├── P0-004-telegram-real-auth-tunnel/
+│   ├── P1-005-integrations-outreach/
+│   ├── P1-006-production-quality/
+│   ├── P1-007-career-ops-profile-kz/
+│   └── user-actions/              # P0/P1/P2-действия пользователя
 ├── .github/workflows/ci.yml       # GitHub Actions: pytest + typecheck + build + Playwright
 ├── .specify/                      # Spec Kit шаблоны, скрипты, конституция
 ├── .opencode/commands/            # /speckit.* команды для OpenCode
