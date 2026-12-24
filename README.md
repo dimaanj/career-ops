@@ -7,7 +7,9 @@
 
 ```text
 .
-├── specs/001-telegram-mini-app/   # Spec Kit артефакты (spec, plan, tasks, contracts)
+├── specs/001-telegram-mini-app/   # Spec Kit артефакты MVP (spec, plan, tasks, contracts)
+├── specs/002..007-*/              # Детальные спеки с grilling: интеграции, Telegram, Alembic, prod, SSE, career-ops
+├── .github/workflows/ci.yml       # GitHub Actions: pytest + typecheck + build + Playwright
 ├── .specify/                      # Spec Kit шаблоны, скрипты, конституция
 ├── .opencode/commands/            # /speckit.* команды для OpenCode
 ├── .opencode/skills/              # Проектные копии grill-me, grilling, asd-ste100, orchestration
