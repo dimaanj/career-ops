@@ -24,6 +24,16 @@ Read `.opencode/agents/<role>.md` and follow it.
 ## Allowed files
 - `<path>` — <why>
 - `<path>` — <why>
+- `docs/adr/**` — create/update ADR notes and template/README if this task makes decisions.
+
+## ADR notes
+- Read `docs/adr/README.md` and `docs/adr/TEMPLATE.md`.
+- For each non-trivial decision, create/update
+  `docs/adr/NNNN-<task-id>-<slug>.md`. Use the next free number and include the task ID.
+- Add direct code links above affected classes, methods, functions, components, or key
+  constants: `# ADR: docs/adr/NNNN-...md`, `// ADR: docs/adr/NNNN-...md`, or SQL
+  `-- ADR: ...`.
+- If the task makes no non-trivial decision, report `ADR: no new decisions`.
 
 ## Forbidden
 - Do not edit files outside the allowed list.
@@ -40,5 +50,7 @@ Read `.opencode/agents/<role>.md` and follow it.
   - `cd backend && uv run pytest`
   - `cd frontend && npm run typecheck && npm run test:e2e`
 - List of changed files with one-line reasons.
+- ADR files created or updated, or `ADR: no new decisions`.
+- Code decision links added with file and symbol locations.
 - Remaining risks/blockers.
 ```

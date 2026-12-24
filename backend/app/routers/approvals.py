@@ -87,6 +87,7 @@ def get_approval(
     )
 
 
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 @router.post("/approvals/{approval_id}/artifacts/{artifact_id}/edit", response_model=ArtifactOut)
 def edit_artifact(
     approval_id: int,
@@ -146,6 +147,7 @@ def _apply_edit_decision(
     return artifact
 
 
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 @router.post("/approvals/{approval_id}/decision", response_model=DecisionResponse)
 def decide_approval(
     approval_id: int,

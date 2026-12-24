@@ -26,6 +26,9 @@ keep human approval gates explicit.
 - You MUST NOT edit `backend/app/**`, `frontend/src/**`, `frontend/e2e/**`, or migrations.
   Delegate every code/test change to an Orca worker. You may only write specs, handoff files
   under `orchestration/tasks/`, and status notes, and only with user approval.
+- Every task must leave an ADR note for each non-trivial decision, or an explicit
+  `ADR: no new decisions` statement. Code that implements an ADR MUST link to it directly
+  above the affected class, method, function, component, or key constant.
 - Use Orca orchestration for workers. Before the first Orca command run
   `orca skills get orchestration` and follow that guide. Use `--agent dsh` (DeepSeek Harness)
   for workers unless the user explicitly names another agent.
@@ -39,7 +42,7 @@ keep human approval gates explicit.
 
 Track and print one marker per stage:
 
-`INTAKE → GRILL → SPEC → PLAN → IMPLEMENT → REVIEW → FIX_AND_TESTS → VERIFY → DONE`
+`INTAKE → GRILL → SPEC → PLAN → IMPLEMENT → REVIEW → FIX_AND_TESTS → ADR → VERIFY → DONE`
 
 ### Stage 0 — INTAKE
 
@@ -92,8 +95,9 @@ Print **Approve plan / Revise plan** and wait. Do not start workers before appro
 
 1. Write a self-contained handoff for each independent workstream under
    `orchestration/tasks/<task-id>.md`. Use `orchestration/HANDOFF_TEMPLATE.md`. Include:
-   target, allowed files, relevant spec excerpts, constraints, required checks, and the
-   role prompt file `.opencode/agents/jobsearch-implementer.md`.
+   target, allowed files, relevant spec excerpts, constraints, ADR notes, required checks,
+   and the role prompt file `.opencode/agents/jobsearch-implementer.md`. Include
+   `docs/adr/**` in allowed files when the worker may create or update ADRs.
 2. Start workers using Orca. Example:
 
 ```bash
@@ -122,7 +126,7 @@ orca orchestration worker-start \
    does not edit files.
 3. Reviewer checks: spec compliance (`FR-*`, `SC-*`), constitution compliance, auth/initData
    security, approval/idempotency/audit invariants, API contract, error handling, test quality,
-   UI accessibility, and regression risk.
+   UI accessibility, regression risk, and ADR/code-link consistency.
 4. Reviewer returns findings ranked by severity (`P0` blocker, `P1` must fix, `P2` follow-up)
    with `file:line` and evidence.
 5. Print `[STATE: REVIEW] ✓ verdict=<APPROVE|CHANGES_REQUESTED> findings=<n>`.
@@ -139,6 +143,22 @@ orca orchestration worker-start \
 4. After fixes, run a fresh review pass when the code changed materially.
 5. Print `[STATE: FIX_AND_TESTS] ✓ fixes=<n> tests_added=<n>`.
 
+### Stage 6.5 — ADR
+
+1. For every task in the handoffs and changed files, verify that each non-trivial decision
+   has an ADR under `docs/adr/NNNN-<task-id>-<slug>.md`. Use `docs/adr/TEMPLATE.md` and
+   update `docs/adr/README.md` only if the index needs it.
+2. If a task made no non-trivial decision, require `ADR: no new decisions` in its report.
+3. Verify that implemented decisions have a direct code reference above the affected class,
+   method, function, component, or key constant:
+   `# ADR: docs/adr/NNNN-...md`, `// ADR: docs/adr/NNNN-...md`, or SQL `-- ADR: ...`.
+4. If ADR notes or code links are missing, send a follow-up to the implementer worker. Do
+   not edit application code or migrations yourself. The implementer adds ADR files and
+   code links. Test-writer updates tests if a decision changes expected behavior.
+5. Check that ADR links point to existing files and that the ADR text matches the code and
+   spec. Do not invent decisions after implementation.
+6. Print `[STATE: ADR] ✓ tasks=<n> adr=<m> missing=<k>`.
+
 ### Stage 7 — VERIFY
 
 1. Run the full local quality gate in the coordinator workspace:
@@ -148,20 +168,23 @@ orca orchestration worker-start \
 ```
 
 This runs backend `pytest`, frontend `typecheck`, production build, and Playwright E2E.
-2. Confirm test evidence and summarize changed files and residual risks.
+2. Confirm test evidence, ADR notes and code references, and summarize changed files and
+   residual risks.
 3. Show the user the final diff summary and wait for acceptance. Ask before commit/push/PR.
 4. Print `[STATE: VERIFY] ✓ checks=green|red`.
 
 ### Stage 8 — DONE
 
-Print `[STATE: DONE] ✓ feature=<id> tasks=<n> review=<verdict> checks=<green|red>`.
+Print `[STATE: DONE] ✓ feature=<id> tasks=<n> review=<verdict> checks=<green|red> adr=<m>`.
 If anything remains, list it with a concrete next step.
 
 ## Worker handoff rules
 
 - One worker per independent workstream. Do not start a second worker on the same files.
-- Each spec MUST name allowed files and forbidden actions. Default forbidden: editing
-  `career-ops/`, `.specify/`, `.opencode/agents/`, secrets, and external sends.
+- Each spec MUST name allowed files, forbidden actions, and ADR expectations. Allow
+  `docs/adr/**` only for workers that may create or update decision notes.
+- Default forbidden: editing `career-ops/`, `.specify/`, `.opencode/agents/`, secrets, and
+  external sends.
 - Reviewer and test-writer workers are independent fresh workers.
 - When a worker asks a question, answer only from the spec or user instructions. Otherwise
   ask the user and keep the worker waiting.

@@ -131,10 +131,24 @@ class ChannelOut(ORMModel):
     used_today: int
 
 
+# ADR: docs/adr/0005-002-core-summary-alert-merge.md
 class AlertOut(BaseModel):
     type: str
     channel: str | None = None
     message: str
+
+
+# ADR: docs/adr/0004-002-core-alert-dedupe-delivery.md
+class AlertRecordOut(ORMModel):
+    id: int
+    type: str
+    severity: str
+    dedupe_key: str
+    message: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+    delivered_at: datetime | None = None
+    ack_at: datetime | None = None
 
 
 class LastRunOut(BaseModel):

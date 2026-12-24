@@ -9,7 +9,9 @@ test('dashboard shows summary and navigation', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Вакансии/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Апрувы/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Агент/ })).toBeVisible()
-  await expect(page.getByText('Канал telegram достиг дневного лимита')).toBeVisible()
+  const telegramLimitAlert = page.getByText('Канал telegram достиг дневного лимита')
+  await expect(telegramLimitAlert).toBeVisible()
+  await expect(telegramLimitAlert).toHaveCount(1)
 })
 
 test('vacancies search, filters and detail', async ({ page }) => {

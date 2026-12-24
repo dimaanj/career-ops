@@ -11,6 +11,7 @@ from ..schemas import EventOut
 router = APIRouter(tags=["events"])
 
 
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 @router.get("/events/stream")
 async def stream_events(request: Request, _user: CurrentUser) -> StreamingResponse:
     session_factory = request.app.state.session_factory

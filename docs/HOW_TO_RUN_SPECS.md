@@ -15,6 +15,7 @@
 | `.opencode/skills/` | Проектные копии `grill-me`, `grilling`, `asd-ste100`, `orchestration` |
 | `.opencode/commands/speckit.*.md` | Команды Spec Kit |
 | `orchestration/HANDOFF_TEMPLATE.md` | Шаблон задания для Orca-воркера |
+| `docs/adr/README.md`, `TEMPLATE.md` | Правила и шаблон ADR-заметок по решениям |
 | `ORCHESTRATION.md` | Подробное описание флоу и ролей |
 | `scripts/check.sh` | Общий гейт: pytest + typecheck + Playwright E2E |
 
@@ -49,7 +50,8 @@ opencode            # запустить OpenCode в папке проекта
 
 Код сам не пиши. После моего апрува делегируй реализацию Orca-воркерам
 (--agent dsh), затем запусти независимый REVIEW, исправления, regression/Playwright
-тесты и ./scripts/check.sh. После каждого этапа печатай статус.
+тесты, ADR-заметки со ссылками в коде и ./scripts/check.sh. После каждого этапа
+печатай статус.
 ```
 
 Оркестратор сам:
@@ -65,7 +67,9 @@ opencode            # запустить OpenCode в папке проекта
    ```
 4. Запустит отдельного reviewer-воркера и test-writer/E2E-воркеров.
 5. Вернёт findings P0/P1/P2, отправит исправления implementer'у.
-6. Запустит `./scripts/check.sh` и покажет итог.
+6. Проверит ADR-заметки и ссылки `ADR:` в коде. Если заметок нет, отправит follow-up
+   implementer'у.
+7. Запустит `./scripts/check.sh` и покажет итог.
 
 ## 4. Как гриллить
 
@@ -150,6 +154,7 @@ Grilling нужен, когда идея или решение ещё размы
 | IMPLEMENT | Запускает Orca-воркеров | Ничего; можно смотреть `worker-list` |
 | REVIEW | Новый read-only воркер | «Покажи findings» |
 | FIX_AND_TESTS | Фиксы + pytest/Playwright | «Исправь P1 и добавь регрессионный тест» |
+| ADR | Проверяет ADR-заметки и ссылки `ADR:` в коде | «Покажи ADR и ссылки» |
 | VERIFY | `./scripts/check.sh` | «Покажи итог проверок и diff» |
 | DONE | Отчёт | «Закоммить с сообщением ...» (только после вашего «да») |
 
@@ -170,8 +175,25 @@ Revise plan: не трогай frontend, сначала только backend и 
 ```text
 Исправь P0 и P1 из ревью. Отправь фиксы тому же implementer-воркеру.
 Для каждого бага добавь регрессионный тест через test-writer.
+Проверь ADR-заметки и ссылки ADR: в коде. Добавь недостающие.
 Затем перезапусти review и ./scripts/check.sh.
 ```
+
+### ADR-заметки
+
+На каждую задачу implementer добавляет ADR для не-тривиальных решений. Если решений нет,
+он пишет `ADR: no new decisions`.
+
+```text
+Проверь ADR по последней задаче.
+Если решений нет, зафиксируй ADR: no new decisions.
+Если ADR нет, отправь follow-up implementer'у.
+Убедись, что ссылки ADR: стоят над классами, методами и другими символами.
+```
+
+Формат файла: `docs/adr/NNNN-<task-id>-<slug>.md`. Шаблон: `docs/adr/TEMPLATE.md`.
+Ссылка в коде выглядит так: `# ADR: docs/adr/0001-...md` или
+`// ADR: docs/adr/0001-...md`.
 
 ### Проверка и коммит
 

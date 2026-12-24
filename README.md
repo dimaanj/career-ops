@@ -23,6 +23,7 @@
 ├── .opencode/skills/              # Проектные копии grill-me, grilling, asd-ste100, orchestration
 ├── .opencode/agents/              # Оркестратор, implementer, reviewer, test-writer, Playwright E2E
 ├── orchestration/                 # Шаблон handoff для Orca-воркеров
+├── docs/adr/                      # ADR-заметки по решениям и шаблон
 ├── scripts/check.sh               # Единый quality gate: pytest + typecheck + E2E
 ├── ORCHESTRATION.md               # Флоу оркестрации и список пробелов
 ├── TODO.md                        # Открытые решения и действия пользователя

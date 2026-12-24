@@ -21,6 +21,26 @@ class Settings(BaseSettings):
     seed_demo: bool = True
     execution_mode: str = "simulated"
 
+    # Structured logging
+    # ADR: docs/adr/0003-002-core-structured-logging.md
+    log_format: str = "json"
+    log_level: str = "INFO"
+
+    # Rate limiting (requests per minute unless noted)
+    # ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
+    rate_limit_default: int = 120
+    rate_limit_decisions: int = 30
+    rate_limit_artifact_edit: int = 60
+    rate_limit_settings: int = 10
+    rate_limit_auth_fail: int = 20
+    rate_limit_sse_connections: int = 5
+
+    # Alert delivery (disabled by default)
+    # ADR: docs/adr/0004-002-core-alert-dedupe-delivery.md
+    telegram_bot_enabled: bool = False
+    admin_chat_id: str = ""
+    alert_webhook_url: str = ""
+
     @property
     def allowed_ids(self) -> list[int]:
         result: list[int] = []

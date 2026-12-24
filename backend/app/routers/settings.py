@@ -33,11 +33,13 @@ def _load_settings(db: Session) -> SettingsOut:
     return SettingsOut(**values)
 
 
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 @router.get("/settings", response_model=SettingsOut)
 def get_settings(_user: CurrentUser, db: DbSession) -> SettingsOut:
     return _load_settings(db)
 
 
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
 @router.put("/settings", response_model=SettingsOut)
 def update_settings(
     payload: SettingsUpdate,

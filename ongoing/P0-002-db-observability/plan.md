@@ -85,4 +85,11 @@ In-memory token bucket с инъекцией `clock`; ответ 429 + `Retry-Af
 ## Deployment note
 
 Entrypoint: `alembic upgrade head && uvicorn app.main:app ...`; при ошибке миграции —
-exit и алерт (через хост/CI).
+exit и алерт (через хост/CI). Для локального/E2E-запуска добавить `scripts/db_migrate.sh`.
+Playwright `webServer` должен применять миграции до старта uvicorn, потому что
+`create_all` удаляется из production-пути.
+
+Ограничения MVP: один процесс uvicorn без `--workers > 1`, поэтому in-memory rate limit
+общий только внутри процесса. Webhook включён только при заданном `ALERT_WEBHOOK_URL`.
+Текущая `backend/data/app.db` содержит демо-данные; перед изменением сделать резервную
+копию.

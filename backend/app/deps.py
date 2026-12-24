@@ -1,10 +1,25 @@
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, NoReturn
 
 from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from .auth import InitDataError, TelegramUser, validate_init_data
+from .rate_limit import client_ip_from_request, enforce_auth_failure_limit
+
+
+# ADR: docs/adr/0002-002-core-in-memory-rate-limit.md
+# ADR: docs/adr/0004-002-core-alert-dedupe-delivery.md
+def _authentication_failure(request: Request, status_code: int, detail: str) -> NoReturn:
+    enforce_auth_failure_limit(request)
+    alert_service = getattr(request.app.state, "alert_service", None)
+    if alert_service is not None:
+        try:
+            alert_service.record_auth_failure(client_ip_from_request(request))
+        except Exception:
+            # Alerting must never break authentication responses.
+            pass
+    raise HTTPException(status_code=status_code, detail=detail)
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:
@@ -15,6 +30,7 @@ def get_db(request: Request) -> Generator[Session, None, None]:
         session.close()
 
 
+# ADR: docs/adr/0003-002-core-structured-logging.md
 def get_current_user(
     request: Request,
     x_telegram_init_data: str | None = Header(default=None, alias="X-Telegram-Init-Data"),
@@ -28,18 +44,19 @@ def get_current_user(
                 settings.init_data_ttl_seconds,
             )
         except InitDataError as exc:
-            raise HTTPException(status_code=401, detail=str(exc)) from exc
+            _authentication_failure(request, 401, str(exc))
     elif settings.dev_mode:
         user = TelegramUser(id=settings.dev_user_id, first_name="Dev User", username="dev")
     else:
-        raise HTTPException(status_code=401, detail="Missing initData")
+        _authentication_failure(request, 401, "Missing initData")
 
     allowed = settings.allowed_ids
     if allowed:
         if user.id not in allowed:
-            raise HTTPException(status_code=403, detail="Telegram user is not allowed")
+            _authentication_failure(request, 403, "Telegram user is not allowed")
     elif not settings.dev_mode:
-        raise HTTPException(status_code=403, detail="ALLOWED_TELEGRAM_IDS is not configured")
+        _authentication_failure(request, 403, "ALLOWED_TELEGRAM_IDS is not configured")
+    request.state.user_id = user.id
     return user
 
 

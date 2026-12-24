@@ -35,6 +35,9 @@ On failure: screenshot + trace in frontend/test-results/
   `frontend/test-results/` artifacts (not committed). Ask before changing `package.json`.
 - Never use real Telegram credentials or external network in E2E. Use `DEV_MODE=true` demo
   user and the seeded demo DB.
+- Read relevant ADR notes under `docs/adr/` before changing startup or behavior checks. Do
+  not edit ADR files unless the handoff explicitly allows it; report `ADR: no new decisions`
+  otherwise.
 - Each run must start with a fresh `backend/data/e2e.db` (the webServer command deletes it).
 - Cover the main user journeys:
   1. dashboard loads with summary and alerts;

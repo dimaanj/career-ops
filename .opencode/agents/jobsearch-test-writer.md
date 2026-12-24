@@ -24,6 +24,8 @@ for bug fixes: reproduce the failure, then let the implementer fix production co
 
 Do not modify production code (`backend/app/**`, `frontend/src/**`). If a test reveals a
 production bug, report it with the failing test and expected behavior instead of fixing it.
+Read relevant ADR notes under `docs/adr/` before writing tests. Do not edit ADR files unless
+the handoff explicitly allows it; report `ADR: no new decisions` otherwise.
 
 ## Backend tests
 

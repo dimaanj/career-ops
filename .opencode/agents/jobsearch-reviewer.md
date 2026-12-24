@@ -20,6 +20,7 @@ is a review report that the orchestrator sends to the implementer.
 - The implemented diff or changed file list.
 - `specs/001-telegram-mini-app/spec.md`, `plan.md`, `contracts/api.md`, `tasks.md`.
 - `.specify/memory/constitution.md`.
+- `docs/adr/README.md`, `docs/adr/TEMPLATE.md`, and all ADRs referenced by the task.
 
 ## Review lenses
 
@@ -35,6 +36,11 @@ is a review report that the orchestrator sends to the implementer.
    tests assert behavior, not implementation details; no flaky sleeps.
 6. **UI/UX** — mobile viewport, dark/light theme variables, loading/error/empty states,
    accessible names for buttons and inputs, no layout overflow.
+7. **ADR and code links** — every non-trivial decision has an ADR or an explicit
+   `ADR: no new decisions` note. Each implemented decision has a direct `# ADR:`/`// ADR:`
+   reference above the affected class, method, function, component, or key constant. ADR
+   text matches the code and spec, and links point to existing files. Missing ADR or wrong
+   code links are P1 findings. Do not put secrets or PII into ADR files.
 
 ## Output format
 

@@ -47,7 +47,8 @@ flowchart TD
   H -->|CHANGES_REQUESTED| I[Fix via implementer + test-writer]
   I --> G
   H -->|APPROVE| J[Playwright E2E + regression gate]
-  J --> K[scripts/check.sh]
+  J --> J2[ADR: решения и ссылки в коде]
+  J2 --> K[scripts/check.sh]
   K --> L{Human acceptance}
   L -->|accept| M[DONE]
   L -->|changes| I
@@ -59,9 +60,9 @@ flowchart TD
 
 | Агент | Режим | Зона ответственности |
 |---|---|---|
-| `jobsearch-orchestrator` | primary/all | Этапы, гейты, handoff-файлы, запуск и контроль Orca-воркеров |
-| `jobsearch-implementer` | subagent | Код backend/frontend строго в allowed files |
-| `jobsearch-reviewer` | subagent, read-only | Независимое ревью по спеке, конституции, безопасности и тестам |
+| `jobsearch-orchestrator` | primary/all | Этапы, гейты, handoff-файлы, ADR-гейт, запуск и контроль Orca-воркеров |
+| `jobsearch-implementer` | subagent | Код backend/frontend строго в allowed files, ADR-заметки и ссылки в коде |
+| `jobsearch-reviewer` | subagent, read-only | Независимое ревью по спеке, конституции, безопасности, ADR и тестам |
 | `jobsearch-test-writer` | subagent | Pytest-регрессии и точечные тесты; не правит production-код |
 | `jobsearch-e2e-playwright` | subagent | Playwright E2E, конфиг, стабильные селекторы, отчёты о падениях |
 
@@ -76,6 +77,7 @@ flowchart TD
 | 4. IMPLEMENT | Orca worker `--agent dsh` | `orca orchestration worker-start` | изменения кода + отчёт | проверка evidence |
 | 5. REVIEW | Новый Orca worker, read-only | `.opencode/agents/jobsearch-reviewer.md` | P0/P1/P2 findings | вердикт |
 | 6. FIX + TESTS | Implementer + test-writer / Playwright worker | `orca orchestration send`, `worker-start` | фиксы + регрессионные тесты | все P0/P1 закрыты |
+| 6.5. ADR | Оркестратор + implementer | проверка `docs/adr/**` и ссылок в коде | ADR-заметки и `ADR:`-ссылки | на каждую задачу есть ADR или `no new decisions` |
 | 7. VERIFY | Оркестратор | `./scripts/check.sh` | зелёные проверки | **Human acceptance** |
 | 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | commit/PR только с разрешения |
 
@@ -145,8 +147,10 @@ orca orchestration worker-start \
 3. P0/P1 уходят implementer'у с точными файлами, строками и ожидаемым поведением.
 4. Для бага тест пишется до фикса: тест должен упасть, затем фикс, затем зелёный прогон.
 5. После существенных правок — повторное ревью свежим воркером.
-6. Definition of Done: все P0/P1 закрыты, `./scripts/check.sh` зелёный, пользователь
-   принял результат, задачи в `tasks.md` отмечены.
+6. На этапе `ADR` оркестратор проверяет ADR-заметки и ссылки в коде. Недостающие заметки
+   добавляет implementer, а не оркестратор.
+7. Definition of Done: все P0/P1 закрыты, ADR-заметки и ссылки есть, `./scripts/check.sh`
+   зелёный, пользователь принял результат, задачи в `tasks.md` отмечены.
 
 ## 9. Playwright E2E в пайплайне
 
@@ -187,6 +191,22 @@ Playwright уже добавлен:
 | 006 | Production-деплой, бэкапы, ruff/mypy/ESLint/coverage | `ongoing/P1-006-production-quality/` | `grill.md`: VPS + Docker + Caddy, backup/restore, 80% coverage |
 | 007 | career-ops профиль и KZ-адаптеры | `ongoing/P1-007-career-ops-profile-kz/` | `grill.md`: шаблоны cv/profile/portals, local parsers KZ |
 
+## 9.2. ADR заметки и ссылки в коде
+
+ADR (Architecture Decision Record) фиксирует одно значимое решение задачи. Правила и
+шаблон лежат в [`docs/adr/README.md`](docs/adr/README.md) и
+[`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md).
+
+- Имя файла: `docs/adr/NNNN-<task-id>-<slug>.md`.
+- На каждую задачу implementer создаёт ADR для не-тривиальных решений. Если решений нет,
+  в отчёте пишется `ADR: no new decisions`.
+- Над классом, методом, функцией, компонентом или важной константой ставится короткая
+  ссылка: `# ADR: docs/adr/NNNN-...md`, `// ADR: docs/adr/NNNN-...md` или SQL
+  `-- ADR: ...`.
+- Оркестратор на этапе `ADR` проверяет наличие файлов, соответствие решению и ссылки в
+  коде. Недостающее добавляет implementer через follow-up.
+- Reviewer проверяет ADR как часть ревью. Отсутствие ADR или неверная ссылка — finding P1.
+
 ## 10. Что упускается сейчас
 
 Приоритет `P0` — без этого нельзя считать процесс и продукт готовыми к реальной работе.
@@ -202,11 +222,14 @@ Playwright уже добавлен:
 4. **Нет проверки с настоящим Telegram.** Тесты используют синтетический `initData` и
    dev-режим. Нужны бот, `BOT_TOKEN`, `ALLOWED_TELEGRAM_IDS`, HTTPS-туннель и проверка
    на iOS/Android/Desktop.
-5. **Нет миграций БД.** Используется `create_all`; при изменении схемы данные не
-   мигрируют. Нужен Alembic.
-6. **Нет rate limiting и анти-абьюза API.** В спеке заявлен rate limit, в коде его нет.
-7. **Нет структурированных логов и алертов.** Нет audit-таблицы отдельно от `events`,
-   нет мониторинга ошибок и метрик.
+5. **Alembic добавлен (P0-002).** Есть `0001_initial`, `0002_alerts`, `/readyz` и
+   `scripts/db_migrate.sh`. Остаётся подключить миграции к production-entrypoint из
+   P1-006.
+6. **Rate limiting добавлен (P0-002).** In-memory token bucket работает в одном процессе;
+   для нескольких процессов нужен Redis. Остаются P2 follow-ups: eviction и trusted proxy.
+7. **Структурированные логи и алерты добавлены (P0-002).** Есть JSON access-log с
+   `request_id`, таблица `alerts`, dedupe 15 минут и Telegram/webhook по флагам. Остаются
+   отдельная audit-таблица и метрики.
 8. **Нет production-деплоя.** Нет Dockerfile/systemd/туннеля, HTTPS-конфига, бэкапов
    SQLite и инструкции по секретам на сервере.
 
@@ -239,4 +262,4 @@ opencode
 2. Опишите задачу.
 3. Пройдите `GRILL` → `SPEC` → `PLAN`.
 4. Подтвердите план.
-5. Оркестратор запустит Orca-воркеров и проведёт `REVIEW → FIX_AND_TESTS → VERIFY`.
+5. Оркестратор запустит Orca-воркеров и проведёт `REVIEW → FIX_AND_TESTS → ADR → VERIFY`.
