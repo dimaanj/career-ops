@@ -58,7 +58,10 @@ OpenCode ищет скиллы в двух уровнях:
     checklist и delivery-статус; текст проходит через `asd-ste100` (STE-flavored);
   - `pr-description` — создание и обновление тела PR по спеке: реальная таблица
     before → after, актуальная Mermaid-диаграмма архитектуры на head PR, проверки, ADR,
-    риски; текст проходит через `asd-ste100` (STE-flavored).
+    риски; текст проходит через `asd-ste100` (STE-flavored);
+  - `spec-visualization` — визуальные блоки для спек, issue и PR: KPI-таблица, Mermaid
+    волны и таймлайн, сворачиваемые `<details>`-таблицы, GitHub alert-выноски и правила
+    GitHub-safe Markdown; опциональный self-contained HTML-отчёт из JSON.
 - В корневом `opencode.json` подключён MCP-сервер Context7
   (`https://mcp.context7.com/mcp`). Для повышенных лимитов задайте `CONTEXT7_API_KEY`.
   Если MCP недоступен воркеру DSH, `docs-lookup` требует fallback на официальные доки и
@@ -84,6 +87,7 @@ OpenCode ищет скиллы в двух уровнях:
 | Финальный diff | pr-diff-reviewer | `pr-diff-reviewer` | Этап DIFF_REVIEW перед VERIFY/DONE и commit |
 | Документация | Context7 MCP + локальные доки | `docs-lookup` | Перед использованием незнакомого API; отчёт «Docs checked» |
 | Визуальные доказательства | `docs/evidence/README.md` | E2E worker + `pr-description`/`spec-github-issue` | 2–5 скриншотов ключевых флоу в PR и issue для UI-изменений |
+| Визуальные сводки | `orchestration/REPORT_TEMPLATE.json`, `scripts/build_spec_report.py` | `spec-visualization` + `codemie-html-report` | KPI-таблицы, Mermaid-волны/таймлайн, `<details>`, alert и опциональный HTML-отчёт |
 | GitHub issue спеки | проектный шаблон `orchestration/ISSUE_TEMPLATE.md` | `spec-github-issue` | Этап BRANCH, обновления статуса/PR/merge |
 | Описание PR | проектный шаблон `orchestration/PR_TEMPLATE.md` | `pr-description` | Этап PR, обновления после rebase/merge/новых проверок |
 | Язык доставки | ASD-STE100 (STE-flavored) | `asd-ste100` | Тексты issue и PR, README/ADR/отчёты для человека |
@@ -149,7 +153,7 @@ flowchart TD
 | 6.2. SIMPLIFY | Implementer (allowed files) | `code-simplifier` | упрощение без изменения поведения; тесты зелёные | рефакторинг не меняет контракт |
 | 6.5. ADR | Оркестратор + implementer | проверка `docs/adr/**` и ссылок в коде | ADR-заметки и `ADR:`-ссылки | на каждую задачу есть ADR или `no new decisions` |
 | 6.8. DIFF_REVIEW | Новый read-only worker | `pr-diff-reviewer` + чек-лист handoff/AGENTS | отчёт PASS/CHANGES_REQUIRED по git diff | только allowed files, нет новых зависимостей/секретов, ADR/тесты есть |
-| 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh`, `docs/evidence/README.md` | свежие зелёные проверки + скриншоты ключевых флоу в `docs/evidence/<spec-id>/` или `Visual evidence: none — <reason>` | **Human acceptance** |
+| 7. VERIFY | Оркестратор | `verification-before-completion`, `./scripts/check.sh`, `docs/evidence/README.md`, `spec-visualization` | свежие зелёные проверки, скриншоты ключевых флоу и актуальные visual summary/report или `Visual evidence: none — <reason>` | **Human acceptance** |
 | 8. DONE | Оркестратор | — | итог: outcome, evidence, blockers | локальный результат принят пользователем |
 | 8.5. PR | Оркестратор + воркеры | `pr-description`, `spec-github-issue`, `orchestration/PR_TEMPLATE.md`, `orchestration/ISSUE_TEMPLATE.md`, `orchestration/PARALLEL_SPECS.md` | PR по спеке/stack с `Closes #<issue>`, таблицей before → after, актуальной Mermaid-архитектурой, checks, ADR, merge order; обновлённый issue; PR URL и merge SHA | **Human approval** на commit/push/PR; merge — без отдельного апрува после зелёного merge gate |
 
@@ -296,6 +300,15 @@ orca orchestration worker-start \
   Оркестратор проверяет их на текущем head, вставляет в PR и issue через raw URL с SHA и
   следит, чтобы на изображениях были только seeded/synthetic данные. Если UI не менялся,
   в PR и issue пишется `Visual evidence: none — <reason>`.
+- Визуальные сводки для issue, spec и PR строятся по `spec-visualization`: 3–5 ключевых
+  цифр в таблице, Before → After, Mermaid для волн/таймлайна, короткая таблица
+  достигнуто/доработать, длинные таблицы под `<details>`, callout через GitHub alert.
+  В GitHub не вставляются кастомные HTML-карточки, CSS, шрифты и Chart.js.
+- Для большой спеки или многоволновой поставки можно вести `docs/evidence/<spec-id>/report.json`.
+  `python3 scripts/build_spec_report.py .../report.json` создаёт `report.md` и
+  `report.src.html`. HTML собирается в self-contained `report.html` через глобальный скилл
+  `codemie-html-report` и открывается офлайн. В issue и PR даётся ссылка с SHA; основные
+  факты остаются в тексте issue/PR.
 - Issue спеки создаётся и обновляется через `spec-github-issue` по
   `orchestration/ISSUE_TEMPLATE.md`: проблема, outcome, таблица before → after, целевая
   Mermaid-архитектура, scope, requirements, acceptance checklist, delivery table и ссылки.

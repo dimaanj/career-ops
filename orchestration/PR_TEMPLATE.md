@@ -11,6 +11,14 @@ Closes #<issue-number>
 ## Summary
 <2–4 short sentences: what the user or operator gets and why it matters>
 
+## Key numbers
+
+<Optional 3–5 rows of measured facts from the current PR head. Omit when no metric helps.>
+
+| Metric | Value | Base | Status |
+|---|---|---|---|
+| `<metric>` | `<value>` | `<command or source>` | `<Done / In progress / Planned / Blocked / Failed>` |
+
 ## What changed — before and after
 
 | Area | Before (base) | After (this PR) | Proof |
@@ -20,7 +28,8 @@ Closes #<issue-number>
 ## Architecture
 
 <One current Mermaid diagram of the affected path after this PR. Use only components
-that exist on the head. Write "Architecture: unchanged." when relevant.>
+that exist on the head. Write "Architecture: unchanged." when relevant. For a multi-wave
+or multi-phase delivery, add one short Mermaid `flowchart LR` wave map or timeline.>
 
 ```mermaid
 flowchart LR
@@ -69,7 +78,10 @@ Use raw URLs pinned to the PR head SHA.>
 
 <img src="https://raw.githubusercontent.com/<owner>/<repo>/<sha>/docs/evidence/<spec-id>/<file>.png" width="360" alt="<flow> on mobile">
 
-<Write `Visual evidence: none — <reason>.` when the PR changes no user-visible UI.>
+<Write `Visual evidence: none — <reason>.` when the PR changes no user-visible UI. For a
+large spec, optionally link `report.md`, `report.json`, and the self-contained
+`report.html` under `docs/evidence/<spec-id>/`. Keep the key numbers and tables in the PR
+body. Do not paste custom HTML, CSS, or Chart.js into the PR.>
 
 ## Verification
 
@@ -113,6 +125,9 @@ Write `ADR: no new decisions` when no ADR exists.
   components. Re-check the diagram after a material code change.
 - Screenshots match the PR head and show synthetic or seeded data only. Do not show
   real contacts, CV data, tokens, or `initData`. Refresh images when the UI changes.
+- Use `.opencode/skills/spec-visualization/SKILL.md` for key numbers, waves, timelines,
+  and report links. GitHub-safe Markdown only: tables, Mermaid, `<details>`, alerts, and
+  links. Do not paste HTML cards, CSS, or Chart.js into the PR body.
 - Refresh the body after rebase, conflict resolution, a new review round, or changed
   checks. Use `gh pr edit <number> --body-file <file>`.
 - Keep prose in STE-flavored English. Run `.opencode/skills/asd-ste100/scripts/ste-lint.py`

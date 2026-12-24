@@ -146,6 +146,9 @@ regression test first, one minimal fix, then green.
   - review/security/test-quality/diff-review verdicts and P2 follow-ups;
   - visual evidence for user-visible flows: saved file paths under
     `docs/evidence/<spec-id>/`, viewport, flow name, and proof, or `none — no UI change`;
+  - visual summary facts when the spec needs a report: key metrics, wave/phase order,
+    achieved/gaps, large table rows, and links; use `orchestration/REPORT_TEMPLATE.json`
+    and `scripts/build_spec_report.py`;
   - residual risks, rollback or migration notes.
 - Remaining risks/blockers.
 ```

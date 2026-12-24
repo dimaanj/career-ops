@@ -31,6 +31,10 @@ unless the user asks for another language.
 7. Visual evidence from `docs/evidence/<spec-id>/` and `docs/evidence/README.md`. For a
    user-visible flow, use screenshots from the current PR head. If the spec changes no
    UI, record `Visual evidence: none — <reason>`.
+8. Optional report data `docs/evidence/<spec-id>/report.json`, `report.md`, and
+   `report.html`. Apply `.opencode/skills/spec-visualization/SKILL.md`. In GitHub, use
+   only GitHub-safe Markdown, Mermaid, `<details>`, alerts, and links. Never paste custom
+   HTML, CSS, or Chart.js into the PR body.
 
 If any input is missing, ask for it or write `not available` with the reason. Do not invent
 facts, file names, test counts, diagrams, or review verdicts.
@@ -44,7 +48,22 @@ Start with `Closes #<issue-number>` on the first line. Then use these sections i
 Write 2 to 4 short sentences. State what the user or operator gets after this PR and why
 the change is needed. Lead with the outcome. Do not repeat the changed-file list here.
 
-### 2. What changed — before and after
+### 2. Key numbers
+
+Use a compact 3 to 5 row table when the PR has useful measured facts. Omit it when no
+metric helps.
+
+```markdown
+| Metric | Value | Base | Status |
+|---|---|---|---|
+| Backend tests | 79 | `uv run pytest` | Done |
+| E2E tests | 7 | `npm run test:e2e` | Done |
+```
+
+Use the status words `Done`, `In progress`, `Planned`, `Blocked`, and `Failed`. Use only
+values from the current PR head. Do not invent a metric or a base.
+
+### 3. What changed — before and after
 
 Use a Markdown table. Write concrete behavior, not file names. Add one row for each area
 that the PR changes: user-visible behavior, API/contract, data or migration, config/env,
@@ -63,7 +82,7 @@ Rules for the table:
 - Keep one row for one change. Split mixed rows.
 - If the PR does not change behavior in an area, do not add that row.
 
-### 3. Architecture
+### 4. Architecture
 
 Add one current Mermaid diagram of the affected components after this PR. The diagram shows
 only components that exist on the PR head and only connections present in code.
@@ -88,12 +107,12 @@ flowchart LR
 Check the Mermaid syntax before you send the body. Use quoted labels for punctuation,
 parentheses, colons, and slashes.
 
-### 4. Spec / Plan
+### 5. Spec / Plan
 
 List the tracking issue, spec, plan, tasks, contract, and covered FR/SC IDs. Use repository
 paths in backticks.
 
-### 5. Scope
+### 6. Scope
 
 - Branch: `<head>` → Base: `<main or parent branch>`
 - Depends on: `<parent PR/spec or none>`
@@ -102,14 +121,14 @@ paths in backticks.
   full file list in a `<details>` block when the PR changes many files.
 - Call out files outside the spec's ownership. If there are none, write `none`.
 
-### 6. Contracts
+### 7. Contracts
 
 State what changed in `backend/app/schemas.py`, `specs/.../contracts/api.md`, and
 `frontend/src/types.ts`. If nothing changed, write `CONTRACTS: none — <reason>`.
 State whether the API change is compatible or breaking. Record the typing and boundary
 checks from `architecture-guidelines`.
 
-### 7. Visual evidence
+### 8. Visual evidence
 
 For every PR that changes a user-visible flow, add a table and embed screenshots from
 `docs/evidence/<spec-id>/`:
@@ -135,8 +154,12 @@ Rules:
 - Cover 2 to 5 key flows or states, including error or empty states when they matter.
 - Pin raw URLs to the PR head SHA so a later branch update cannot change the image.
 - If the PR changes no user-visible UI, write `Visual evidence: none — <reason>.`
+- For a large spec or multi-wave change, optionally link the generated `report.md`
+  summary, `report.json`, and the self-contained `report.html` under
+  `docs/evidence/<spec-id>/`. Pin raw URLs to the PR head SHA. Keep the key numbers and
+  tables in the PR body. Do not paste HTML, CSS, or Chart.js into the PR.
 
-### 8. Verification
+### 9. Verification
 
 Use a table with only commands that ran on the current head:
 
@@ -151,17 +174,17 @@ Add RED/GREEN evidence for behavior changes: the failing test and failure before
 then the passing result after the fix. Add the independent review, security audit,
 test-quality review, and `pr-diff-reviewer` verdicts.
 
-### 9. ADR
+### 10. ADR
 
 Use a table with ADR file, decision in one line, and code link location. If no ADR exists,
 write `ADR: no new decisions`.
 
-### 10. Risks and follow-ups
+### 11. Risks and follow-ups
 
 List P2 items, known limits, rollback notes, and migration notes. If there are none, write
 `none`.
 
-### 11. Review notes
+### 12. Review notes
 
 State the independent review verdict and the human acceptance date or reference. Do not
 write approval that did not happen.
@@ -169,8 +192,10 @@ write approval that did not happen.
 ## Update rules
 
 - Refresh the PR body when the head changes materially: after conflict resolution, rebase,
-  a new review round, or changed checks. Re-check the before/after table, the diagram, the
-  file list, the visual evidence, and the checks.
+  a new review round, or changed checks. Re-check the key numbers, before/after table, the
+  diagram, the file list, the visual evidence, and the checks.
+- When `report.json` changes, rebuild `report.md` and the HTML report with
+  `scripts/build_spec_report.py` and the shared visual rules before you update the PR.
 - Use `gh pr edit <number> --body-file <file>` to update the body. Do not create a second
   PR for the same spec.
 - Keep the PR title factual and use the spec ID when it helps.

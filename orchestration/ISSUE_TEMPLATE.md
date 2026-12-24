@@ -17,6 +17,14 @@ Title: `P0-004: <short outcome>` or `P1-006: <short outcome>`.
 - <second result>
 - <third result>
 
+## Key numbers
+
+<3–5 rows from the spec, plan, and current data. Omit when no useful metric exists.>
+
+| Metric | Value | Base | Status |
+|---|---|---|---|
+| `<metric>` | `<value>` | `<basis>` | `<Done / In progress / Planned / Blocked / Failed>` |
+
 ## Before → After
 
 | Area | Before (current repository) | After (target) | Proof |
@@ -33,6 +41,16 @@ flowchart LR
   A["<component>"] -->|"<contract or event>"| B["<component>"]
 ```
 
+## Waves and timeline
+
+<Optional. Add a Mermaid wave map or phase timeline for a multi-wave spec. Omit for a
+single-step spec. Use real dates only for gantt.>
+
+```mermaid
+flowchart LR
+  W0["Wave A: <spec> · Done"] --> W1["Wave B: <spec> · In progress"]
+```
+
 ## Scope
 - In scope: `<main artifacts and areas>`
 - Out of scope: `<explicit limits and user-owned work>`
@@ -45,6 +63,23 @@ flowchart LR
 
 - [ ] `<SC-...>`: `<acceptance check and evidence once true>`
 - [ ] `<SC-...>`: `<acceptance check and evidence once true>`
+
+## Achieved and gaps
+
+<Use when the spec is in progress or merged.>
+
+| Item | Status | Evidence |
+|---|---|---|
+| `<outcome>` | `<Done / In progress / Planned / Blocked / Failed>` | `<FR/SC, test, or link>` |
+
+<details>
+<summary>Full requirement or task table (optional)</summary>
+
+| ID | Requirement | Status |
+|---|---|---|
+| `<FR-...>` | `<short outcome>` | `<status>` |
+
+</details>
 
 ## Verification
 ```bash
@@ -67,6 +102,10 @@ only. Pin raw URLs to the PR head SHA or the merge commit SHA. Write
 | Flow | Viewport | Evidence | Proves |
 |---|---|---|---|
 | `<flow>` | `mobile 390×844` | [<file>.png](https://raw.githubusercontent.com/<owner>/<repo>/<sha>/docs/evidence/<spec-id>/<file>.png) | `<FR/SC or behavior>` |
+
+<For a large spec, optionally link `docs/evidence/<spec-id>/report.md`, `report.json`,
+and the self-contained `report.html`. Keep the key numbers and tables in the issue.
+Do not paste custom HTML, CSS, or Chart.js into the issue.>
 
 ## Delivery
 
@@ -105,6 +144,9 @@ only. Pin raw URLs to the PR head SHA or the merge commit SHA. Write
   close the issue if GitHub did not close it, and record the merged PR and date.
 - Add key-flow screenshots at PR creation and after UI changes. Follow
   `docs/evidence/README.md`. Keep the issue evidence in sync with the PR.
+- Use `.opencode/skills/spec-visualization/SKILL.md` for visual blocks. Use only GitHub-safe
+  Markdown, Mermaid, `<details>`, alerts, and links. Do not paste HTML cards, CSS, or
+  Chart.js into the issue. Rebuild `report.md` after `report.json` changes.
 - Keep prose in STE-flavored English. Run `.opencode/skills/asd-ste100/scripts/ste-lint.py`
   on the prose draft and remove hard findings.
 - Do not include secrets, tokens, `initData`, personal data, or local `.env` content in

@@ -21,6 +21,9 @@ These skills are adapted and condensed for the Job Search Mini App repository:
 - `spec-github-issue`, `pr-description` — project delivery-writing skills: before/after
   tables, current Mermaid architecture diagrams, factual evidence, and STE-flavored text
   via `asd-ste100`.
+- `spec-visualization` — GitHub-safe visual summaries (tables, Mermaid waves/timelines,
+  details, alerts, screenshots) plus an optional self-contained HTML report built with
+  the `codemie-html-report` skill.
 - Existing project copies: `grill-me`, `grilling`, `asd-ste100`, `orchestration`.
 
 The project copies are authoritative for workers. When upstream changes a skill

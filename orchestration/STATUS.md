@@ -34,5 +34,7 @@ Last update: 2026-12-24
 - Flow rules: `ORCHESTRATION.md`, `orchestration/PARALLEL_SPECS.md`,
   `orchestration/PR_TEMPLATE.md`, `orchestration/ISSUE_TEMPLATE.md`
 - Delivery skills: `.opencode/skills/pr-description/SKILL.md`,
-  `.opencode/skills/spec-github-issue/SKILL.md`
-- Visual evidence rules: `docs/evidence/README.md` (screenshots for key flows)
+  `.opencode/skills/spec-github-issue/SKILL.md`,
+  `.opencode/skills/spec-visualization/SKILL.md`
+- Visual evidence rules: `docs/evidence/README.md` (screenshots and optional reports)
+- Report builder: `scripts/build_spec_report.py`, `orchestration/REPORT_TEMPLATE.json`
