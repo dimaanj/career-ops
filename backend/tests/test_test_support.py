@@ -160,7 +160,7 @@ def test_unknown_api_paths_return_json_404_while_static_and_api_remain_intact(
     "settings",
     [
         {"e2e_test_mode": False},
-        {"app_env": "production", "e2e_test_mode": True},
+        {"app_env": "production", "dev_mode": False, "e2e_test_mode": True},
     ],
     ids=["disabled", "production"],
 )
@@ -200,6 +200,7 @@ def test_reset_returns_404_in_production_even_when_mode_enabled(tmp_path):
         tmp_path,
         db_name="reset_production.db",
         app_env="production",
+        dev_mode=False,
         e2e_test_mode=True,
         e2e_reset_token=RESET_TOKEN,
     )

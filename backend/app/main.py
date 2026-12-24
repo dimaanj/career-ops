@@ -14,7 +14,7 @@ from starlette.routing import Match, Mount, get_route_path
 from starlette.types import Scope
 
 from .alerts import AlertNotifier, AlertService
-from .config import Settings, get_settings
+from .config import Settings, get_settings, validate_runtime_settings
 from .database import make_engine, make_session_factory
 from .observability import AccessLogMiddleware, RequestIdMiddleware, configure_logging
 from .rate_limit import RateLimitMiddleware, RateLimiter
@@ -29,6 +29,7 @@ from .routers import (
     vacancies,
 )
 from .seed import seed_demo
+from .security_headers import SecurityHeadersMiddleware
 from .test_reset import reset_endpoint_enabled
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -113,8 +114,11 @@ def _database_ready(engine) -> tuple[bool, str]:
 # ADR: docs/adr/0003-002-core-structured-logging.md
 # ADR: docs/adr/0004-002-core-alert-dedupe-delivery.md
 # ADR: docs/adr/0007-003-backend-core-test-reset-endpoint.md
+# ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
+# ADR: docs/adr/0015-004-security-headers.md
 def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
+    validate_runtime_settings(app_settings)
     configure_logging(app_settings)
     engine = make_engine(app_settings.database_url)
     session_factory = make_session_factory(engine)
@@ -153,6 +157,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
+    # ADR: docs/adr/0015-004-security-headers.md
+    app.add_middleware(SecurityHeadersMiddleware)
 
     @app.get("/healthz", tags=["health"])
     def healthz() -> dict:

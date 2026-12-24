@@ -17,6 +17,11 @@ class InitDataError(ValueError):
     pass
 
 
+# ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
+FUTURE_TOLERANCE_SECONDS = 60
+
+
+# ADR: docs/adr/0014-004-strict-runtime-auth-guard.md
 def validate_init_data(
     init_data: str,
     bot_token: str,
@@ -44,16 +49,25 @@ def validate_init_data(
         auth_date = int(parsed.get("auth_date", "0"))
     except ValueError as exc:
         raise InitDataError("auth_date is invalid") from exc
-    if auth_date <= 0 or current - auth_date > ttl_seconds or auth_date - current > 60:
+    if (
+        auth_date <= 0
+        or current - auth_date > ttl_seconds
+        or auth_date - current > FUTURE_TOLERANCE_SECONDS
+    ):
         raise InitDataError("initData is expired")
 
+    raw_user = parsed.get("user")
+    if not raw_user:
+        raise InitDataError("user payload is missing")
     try:
-        user_payload = json.loads(parsed.get("user", "{}"))
+        user_payload = json.loads(raw_user)
     except json.JSONDecodeError as exc:
         raise InitDataError("user payload is invalid") from exc
+    if not isinstance(user_payload, dict):
+        raise InitDataError("user payload is invalid")
     user_id = user_payload.get("id")
-    if not isinstance(user_id, int):
-        raise InitDataError("user id is missing")
+    if isinstance(user_id, bool) or not isinstance(user_id, int) or user_id <= 0:
+        raise InitDataError("user id is invalid")
     return TelegramUser(
         id=user_id,
         first_name=str(user_payload.get("first_name", "")),
