@@ -1,0 +1,43 @@
+{
+  "found": 4,
+  "pages": 1,
+  "page": 0,
+  "per_page": 20,
+  "items": [
+    {
+      "id": "1001",
+      "name": "Senior Fullstack Engineer (TypeScript / React)",
+      "area": {"name": "Алматы"},
+      "employer": {"name": "Synthetic Tech LLP"},
+      "alternate_url": "https://hh.kz/vacancy/1001?utm_source=fixture&hhtmFrom=search#apply",
+      "published_at": "2026-12-01T10:00:00+0500",
+      "snippet": {
+        "requirement": "TypeScript, React, Node.js",
+        "responsibility": "Build synthetic demo web products"
+      }
+    },
+    {
+      "id": "1001",
+      "name": "Senior Fullstack Engineer (TypeScript / React)",
+      "area": {"name": "Алматы"},
+      "employer": {"name": "Synthetic Tech LLP"},
+      "alternate_url": "https://HH.KZ/vacancy/1001/?trk=duplicate&utm_medium=feed#top",
+      "published_at": "2026-12-01T10:00:00+0500"
+    },
+    {
+      "id": "1002",
+      "name": "NestJS Backend Developer",
+      "area": {"name": "Астана"},
+      "employer": {"name": "Sample Cloud"},
+      "alternate_url": "https://hh.kz/vacancy/1002?ref=api&click_id=abc#top"
+    },
+    {
+      "id": "1003",
+      "name": "Frontend Engineer (Next.js)",
+      "area": {"name": "Алматы"},
+      "employer": {"name": "Synthetic Tech LLP"},
+      "alternate_url": null,
+      "published_at": "2026-12-02"
+    }
+  ]
+}

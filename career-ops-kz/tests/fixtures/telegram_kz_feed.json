@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "title": "Senior Fullstack Engineer (TypeScript / React)",
+      "url": "https://hh.kz/vacancy/1001?utm_source=telegram#apply",
+      "company": "Synthetic Tech LLP",
+      "location": "Алматы",
+      "postedAt": "2026-12-02T09:00:00+05:00",
+      "channel": "@workitkz",
+      "message_url": "https://t.me/workitkz/999?ref=share"
+    },
+    {
+      "title": "Senior Fullstack Engineer (TypeScript / React)",
+      "url": "https://HH.KZ/vacancy/1001/?hhtmFrom=channel",
+      "company": "Synthetic Tech LLP",
+      "location": "Алматы",
+      "channel": "@workitkz",
+      "message_url": "https://t.me/workitkz/999"
+    },
+    {
+      "title": "NestJS Backend Engineer",
+      "message_url": "https://t.me/workitkz/1000?utm_source=telegram",
+      "company": "Sample Cloud",
+      "location": "Астана",
+      "postedAt": "2026-12-05"
+    }
+  ]
+}

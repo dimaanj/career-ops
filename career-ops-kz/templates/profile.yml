@@ -1,0 +1,108 @@
+# career-ops-kz template: config/profile.yml
+# Copy into the local gitignored career-ops checkout via scripts/setup-career-ops.sh.
+# Replace every TODO with facts from your real CV (user action); do not invent
+# companies, dates, metrics, skills, or contacts.
+
+candidate:
+  full_name: "TODO: Full name"
+  email: "TODO: professional email"
+  phone: "TODO: phone"
+  location: "TODO: city, Kazakhstan"
+  linkedin: ""
+  portfolio_url: ""
+  github: ""
+  twitter: ""
+  photo: ""
+  photo_style: rounded
+
+target_roles:
+  primary:
+    - "Fullstack Engineer (TypeScript / React / Next.js / Node.js / NestJS)"
+    - "Senior Frontend Engineer (React / Next.js)"
+    - "Node.js / NestJS Backend Engineer"
+  secondary:
+    - "Java / Spring Backend Engineer (secondary; 2019-2021 experience)"
+  archetypes:
+    - name: "Fullstack TypeScript / React / Next.js / Node.js / NestJS"
+      level: "Middle+ / Senior"
+      fit: primary
+    - name: "Senior Frontend Engineer (React / Next.js)"
+      level: "Middle+ / Senior"
+      fit: primary
+    - name: "Node.js / NestJS Backend Engineer"
+      level: "Middle+ / Senior"
+      fit: primary
+    - name: "Java / Spring Backend Engineer"
+      level: "Middle+ (secondary)"
+      fit: secondary
+  segments:
+    - id: kz_local
+      label: "Kazakhstan local (Almaty / Astana, hybrid or onsite)"
+      language: ru
+      lead_cv_language: ru
+      markets:
+        - Kazakhstan
+    - id: international_remote
+      label: "International remote and Astana Hub"
+      language: en
+      lead_cv_language: en
+      markets:
+        - Kazakhstan
+        - International remote
+
+narrative:
+  headline: "TODO: one-line professional headline based on your real CV"
+  exit_story: "TODO: short factual career story from your real CV; do not invent details"
+  superpowers:
+    - "TODO: top skill with evidence from cv.md"
+    - "TODO: second skill with evidence from cv.md"
+  proof_points:
+    - name: "TODO: project or case from cv.md"
+      url: ""
+      hero_metric: "TODO: verified metric from cv.md"
+
+compensation:
+  target_range: "$4,000 USD net/month"
+  currency: "USD"
+  minimum: "$4,000 USD net/month"
+  target_net_usd_monthly: 4000
+  regular_gross_usd_monthly: 5100
+  astana_hub_gross_usd_monthly: 4530
+  regular_gross_kzt_monthly: 2350000
+  astana_hub_gross_kzt_monthly: 2090000
+  location_flexibility: "Remote or relocation to Almaty / Astana"
+  basis: >-
+    Target is $4,000 USD net per month under a Kazakhstan employment contract.
+    Ask about $5,100 USD gross/month (~2,350,000 KZT) at a regular company, or
+    about $4,530 USD gross/month (~2,090,000 KZT) at an Astana Hub resident
+    company (Astana Hub participants have reduced tax and social contribution
+    rates). Based on Belarus (EAEU) citizenship: no work permit is required in
+    Kazakhstan under EAEU Treaty Art. 97.
+
+location:
+  country: "Kazakhstan"
+  city: "TODO: Almaty, Astana, or remote"
+  timezone: "Asia/Almaty (UTC+5)"
+  visa_status: >-
+    Belarus citizen (EAEU): no work permit required in Kazakhstan under EAEU
+    Treaty Art. 97.
+  authorized_in:
+    - Kazakhstan
+    - Belarus
+    - Russia
+    - Armenia
+    - Kyrgyzstan
+  needs_sponsorship: false
+  relocation: "Open to relocation to Almaty / Astana or remote work (EAEU citizen)."
+
+language:
+  output: ru
+  segments:
+    kz_local: ru
+    international_remote: en
+
+spend_tier: standard
+
+cv:
+  output_format: html
+  max_pages: 1
