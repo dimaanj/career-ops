@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+backend/data/
+*.db
+
+# Separately cloned career-ops workspace (own git repository)
+career-ops/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+.vite/
+
+# Env and local
+.env
+.env.local
+
+# Spec Kit / agent local
+.specify/workflows/runs/
+.opencode/state/
+
+# OS
+.DS_Store
